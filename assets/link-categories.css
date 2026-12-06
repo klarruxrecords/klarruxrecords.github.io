@@ -71,3 +71,9 @@ body.release-page .detail>div:last-child{position:relative}
 .qr-content img{display:block;width:min(180px,100%);height:auto;aspect-ratio:1;border-radius:5px}
 .qr-content p{margin:0;color:#c2c7ce;font-size:12px}
 .qr-content a{color:#e1c499;text-decoration:underline;font-size:12px;text-underline-offset:3px}
+
+/* Branded QR card — maintain portrait proportions and the complete scan area. */
+.qr-content{justify-items:center;text-align:center;gap:10px;padding:16px 0 8px}
+.qr-content img{display:block;width:min(320px,100%);height:auto;aspect-ratio:360 / 490;object-fit:contain;border-radius:12px;box-shadow:0 12px 28px #0005}
+.qr-content a{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:7px 14px;border:1px solid #e1c49955;border-radius:8px;text-decoration:none}
+.qr-content a:hover{background:#e1c49913;border-color:#e1c499}
