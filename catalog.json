@@ -1,0 +1,429 @@
+{
+  "schemaVersion": 1,
+  "site": "https://klarruxrecords.github.io",
+  "label": "KLARRUX Records",
+  "artists": [
+    {
+      "slug": "adrianvoiden",
+      "name": "ADRIAN VOIDEN",
+      "genre": "Atmospheric instrumentals",
+      "cover": "/assets/covers/moving-through-the-darkness.webp",
+      "links": {
+        "listen": {
+          "spotify": "https://open.spotify.com/artist/379duhuju51MYlSpJIeiMy",
+          "youtubeMusic": "https://music.youtube.com/@adrianvoiden"
+        },
+        "buy": {
+          "payhip": null
+        },
+        "follow": {},
+        "support": {
+          "kofi": null,
+          "buyMeACoffee": null
+        }
+      },
+      "releases": [
+        {
+          "slug": "moving-through-the-darkness",
+          "title": "Moving Through the Darkness",
+          "cover": "/assets/covers/moving-through-the-darkness.webp",
+          "explicit": false,
+          "date": null,
+          "links": {
+            "listen": {
+              "spotify": "https://open.spotify.com/track/0NwiCCvn1zXhV2CkokdrV8",
+              "youtubeMusic": "https://music.youtube.com/watch?v=-CVy3uzIP_0"
+            },
+            "buy": {
+              "payhip": null,
+              "itunes": null,
+              "qobuz": null
+            },
+            "follow": {},
+            "support": {
+              "kofi": null,
+              "buyMeACoffee": null
+            }
+          },
+          "preview": null
+        },
+        {
+          "slug": "midnight-reflections",
+          "title": "Midnight Reflections",
+          "cover": "/assets/covers/midnight-reflections.webp",
+          "explicit": false,
+          "date": null,
+          "links": {
+            "listen": {
+              "spotify": "https://open.spotify.com/track/7cbaTiROO9JMW0N1Gx2thB",
+              "youtubeMusic": "https://music.youtube.com/watch?v=QPtDqOh4HSw"
+            },
+            "buy": {
+              "payhip": null,
+              "itunes": null,
+              "qobuz": null
+            },
+            "follow": {},
+            "support": {
+              "kofi": null,
+              "buyMeACoffee": null
+            }
+          },
+          "preview": null
+        },
+        {
+          "slug": "midnight-obsession",
+          "title": "Midnight Obsession",
+          "cover": "/assets/covers/midnight-obsession.webp",
+          "explicit": false,
+          "date": null,
+          "links": {
+            "listen": {
+              "spotify": "https://open.spotify.com/track/1k4Sby3P77oVD6TyK7qfjN",
+              "youtubeMusic": "https://music.youtube.com/watch?v=6IdWC13haCQ"
+            },
+            "buy": {
+              "payhip": null,
+              "itunes": null,
+              "qobuz": null
+            },
+            "follow": {},
+            "support": {
+              "kofi": null,
+              "buyMeACoffee": null
+            }
+          },
+          "preview": null
+        },
+        {
+          "slug": "fading-into-night",
+          "title": "Fading Into Night",
+          "cover": "/assets/covers/fading-into-night.webp",
+          "explicit": false,
+          "date": null,
+          "links": {
+            "listen": {
+              "spotify": "https://open.spotify.com/track/2VvAZdpd5g2HB4lfsEzYS1",
+              "youtubeMusic": "https://music.youtube.com/watch?v=di-Nj1Sc1uQ"
+            },
+            "buy": {
+              "payhip": null,
+              "itunes": null,
+              "qobuz": null
+            },
+            "follow": {},
+            "support": {
+              "kofi": null,
+              "buyMeACoffee": null
+            }
+          },
+          "preview": null
+        },
+        {
+          "slug": "through-the-gates",
+          "title": "Through the Gates",
+          "cover": "/assets/covers/through-the-gates.webp",
+          "explicit": false,
+          "date": null,
+          "links": {
+            "listen": {
+              "spotify": "https://open.spotify.com/track/1r6gGSwhwFqiNVPhtA4afk",
+              "youtubeMusic": "https://music.youtube.com/watch?v=xXmIoCjYUKg"
+            },
+            "buy": {
+              "payhip": null,
+              "itunes": null,
+              "qobuz": null
+            },
+            "follow": {},
+            "support": {
+              "kofi": null,
+              "buyMeACoffee": null
+            }
+          },
+          "preview": null
+        },
+        {
+          "slug": "neon-shadows",
+          "title": "Neon Shadows",
+          "cover": "/assets/covers/neon-shadows.webp",
+          "explicit": false,
+          "date": null,
+          "links": {
+            "listen": {
+              "spotify": "https://open.spotify.com/track/2aETTaaD5WAERG3oSesvxX",
+              "youtubeMusic": "https://music.youtube.com/watch?v=Wf8kBtCzfLQ"
+            },
+            "buy": {
+              "payhip": null,
+              "itunes": null,
+              "qobuz": null
+            },
+            "follow": {},
+            "support": {
+              "kofi": null,
+              "buyMeACoffee": null
+            }
+          },
+          "preview": null
+        }
+      ]
+    },
+    {
+      "slug": "phonkdistance",
+      "name": "PHONK DISTANCE",
+      "genre": "Phonk",
+      "cover": "/assets/covers/phonkdistance-i-kept-my-name.webp",
+      "links": {
+        "listen": {
+          "spotify": "https://open.spotify.com/artist/3hE9BzhvgC2mauas9TOrq7",
+          "youtubeMusic": "https://music.youtube.com/@phonkdistance"
+        },
+        "buy": {
+          "payhip": null
+        },
+        "follow": {},
+        "support": {
+          "kofi": null,
+          "buyMeACoffee": null
+        }
+      },
+      "releases": [
+        {
+          "slug": "i-kept-my-name",
+          "title": "I Kept My Name",
+          "cover": "/assets/covers/phonkdistance-i-kept-my-name.webp",
+          "explicit": false,
+          "date": null,
+          "links": {
+            "listen": {
+              "spotify": "https://open.spotify.com/track/1uDNzjrK76g5Ye23wd7lci",
+              "youtubeMusic": "https://music.youtube.com/watch?v=Lwg0hXzOWPk"
+            },
+            "buy": {
+              "payhip": null,
+              "itunes": null,
+              "qobuz": null
+            },
+            "follow": {},
+            "support": {
+              "kofi": null,
+              "buyMeACoffee": null
+            }
+          },
+          "preview": null
+        },
+        {
+          "slug": "steep-turn",
+          "title": "Steep Turn",
+          "cover": "/assets/covers/phonkdistance-steep-turn.webp",
+          "explicit": false,
+          "date": null,
+          "links": {
+            "listen": {
+              "spotify": "https://open.spotify.com/track/6Z4O6EYoE2g98bqcRm6kNd",
+              "youtubeMusic": "https://music.youtube.com/watch?v=KBUuWY05XQg"
+            },
+            "buy": {
+              "payhip": null,
+              "itunes": null,
+              "qobuz": null
+            },
+            "follow": {},
+            "support": {
+              "kofi": null,
+              "buyMeACoffee": null
+            }
+          },
+          "preview": null
+        },
+        {
+          "slug": "cracked-tile",
+          "title": "Cracked Tile",
+          "cover": "/assets/covers/phonkdistance-cracked-tile.webp",
+          "explicit": false,
+          "date": null,
+          "links": {
+            "listen": {
+              "spotify": "https://open.spotify.com/track/0DllzssV1ZiZH8dlG5uEjB",
+              "youtubeMusic": "https://music.youtube.com/watch?v=HjyFmssbqzk"
+            },
+            "buy": {
+              "payhip": null,
+              "itunes": null,
+              "qobuz": null
+            },
+            "follow": {},
+            "support": {
+              "kofi": null,
+              "buyMeACoffee": null
+            }
+          },
+          "preview": null
+        }
+      ]
+    },
+    {
+      "slug": "absentum",
+      "name": "ABSENTUM",
+      "genre": "Deep ambient",
+      "cover": "/assets/covers/absentum-blue-hour-penthouse.webp",
+      "links": {
+        "listen": {
+          "spotify": "https://open.spotify.com/artist/5aEeYcKmDGHz1hgS1uOHnW",
+          "youtubeMusic": "https://music.youtube.com/channel/UCG935qcBYITjnh-PXUtkkOg"
+        },
+        "buy": {
+          "payhip": null
+        },
+        "follow": {},
+        "support": {
+          "kofi": null,
+          "buyMeACoffee": null
+        }
+      },
+      "releases": [
+        {
+          "slug": "blue-hour-penthouse",
+          "title": "Blue Hour Penthouse",
+          "cover": "/assets/covers/absentum-blue-hour-penthouse.webp",
+          "explicit": false,
+          "date": null,
+          "links": {
+            "listen": {
+              "spotify": "https://open.spotify.com/track/73nT1IMEvwsVs10HKGbgiq",
+              "youtubeMusic": "https://music.youtube.com/watch?v=vuknyHwvsSg"
+            },
+            "buy": {
+              "payhip": null,
+              "itunes": null,
+              "qobuz": null
+            },
+            "follow": {},
+            "support": {
+              "kofi": null,
+              "buyMeACoffee": null
+            }
+          },
+          "preview": null
+        },
+        {
+          "slug": "evolving-drones",
+          "title": "Evolving Drones",
+          "cover": "/assets/covers/absentum-evolving-drones.webp",
+          "explicit": false,
+          "date": null,
+          "links": {
+            "listen": {
+              "spotify": "https://open.spotify.com/track/43Kb4MPGrWk96T07LHKhNZ",
+              "youtubeMusic": "https://music.youtube.com/playlist?list=OLAK5uy_ln_CvKSKe4XYYFm29KBzdFejYsza2FbEA"
+            },
+            "buy": {
+              "payhip": null,
+              "itunes": null,
+              "qobuz": null
+            },
+            "follow": {},
+            "support": {
+              "kofi": null,
+              "buyMeACoffee": null
+            }
+          },
+          "preview": null
+        }
+      ]
+    },
+    {
+      "slug": "devilsneedle",
+      "name": "DEVIL’S NEEDLE",
+      "genre": "Alternative rock",
+      "cover": "/assets/covers/devilsneedle-burning-through-the-nights.webp",
+      "links": {
+        "listen": {
+          "spotify": "https://open.spotify.com/artist/00F15NcPtOAZLARkk8IW2V",
+          "youtubeMusic": "https://music.youtube.com/channel/UC-jxZV5Ze0-hZz4NZhZl2aQ"
+        },
+        "buy": {
+          "payhip": null
+        },
+        "follow": {},
+        "support": {
+          "kofi": null,
+          "buyMeACoffee": null
+        }
+      },
+      "releases": [
+        {
+          "slug": "burning-through-the-nights",
+          "title": "Burning Through the Nights",
+          "cover": "/assets/covers/devilsneedle-burning-through-the-nights.webp",
+          "explicit": false,
+          "date": null,
+          "links": {
+            "listen": {
+              "spotify": "https://open.spotify.com/track/2AESCqeOtvaBmiyhIt5E2z",
+              "youtubeMusic": "https://music.youtube.com/watch?v=uJbuM6y0Zag"
+            },
+            "buy": {
+              "payhip": null,
+              "itunes": null,
+              "qobuz": null
+            },
+            "follow": {},
+            "support": {
+              "kofi": null,
+              "buyMeACoffee": null
+            }
+          },
+          "preview": null
+        }
+      ]
+    },
+    {
+      "slug": "neprodan",
+      "name": "NEPRODAN",
+      "genre": "Dark rap",
+      "cover": "/assets/covers/neprodan-eto-znak.webp",
+      "links": {
+        "listen": {
+          "spotify": "https://open.spotify.com/artist/2flcFgxrCc0bn4nkjHzEdj",
+          "youtubeMusic": "https://music.youtube.com/channel/UCW77svYRyDcFylSHoPjF3GQ"
+        },
+        "buy": {
+          "payhip": null
+        },
+        "follow": {},
+        "support": {
+          "kofi": null,
+          "buyMeACoffee": null
+        }
+      },
+      "releases": [
+        {
+          "slug": "eto-znak",
+          "title": "Это знак",
+          "cover": "/assets/covers/neprodan-eto-znak.webp",
+          "explicit": true,
+          "date": null,
+          "links": {
+            "listen": {
+              "spotify": "https://open.spotify.com/album/5gTzGVtPxlrw2OsRb3GFdo",
+              "youtubeMusic": "https://music.youtube.com/watch?v=HKghSsmc61w"
+            },
+            "buy": {
+              "payhip": null,
+              "itunes": null,
+              "qobuz": null
+            },
+            "follow": {},
+            "support": {
+              "kofi": null,
+              "buyMeACoffee": null
+            }
+          },
+          "preview": null
+        }
+      ]
+    }
+  ]
+}
