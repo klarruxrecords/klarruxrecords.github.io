@@ -11,10 +11,24 @@
       "links": {
         "listen": {
           "spotify": "https://open.spotify.com/artist/379duhuju51MYlSpJIeiMy",
-          "youtubeMusic": "https://music.youtube.com/@adrianvoiden"
+          "youtubeMusic": "https://music.youtube.com/@adrianvoiden",
+          "appleMusic": null,
+          "amazonMusic": null,
+          "qobuz": null,
+          "pandora": null,
+          "audiomack": null,
+          "iheartRadio": null,
+          "deezer": null,
+          "anghami": null,
+          "boomplay": null,
+          "jiosaavn": null,
+          "qqMusic": null,
+          "netease": null
         },
         "buy": {
-          "payhip": null
+          "payhip": null,
+          "itunes": null,
+          "qobuz": null
         },
         "follow": {},
         "support": {
@@ -32,7 +46,19 @@
           "links": {
             "listen": {
               "spotify": "https://open.spotify.com/track/0NwiCCvn1zXhV2CkokdrV8",
-              "youtubeMusic": "https://music.youtube.com/watch?v=-CVy3uzIP_0"
+              "youtubeMusic": "https://music.youtube.com/watch?v=-CVy3uzIP_0",
+              "appleMusic": null,
+              "amazonMusic": "https://music.amazon.com/tracks/B0HT9MMVD1",
+              "qobuz": null,
+              "pandora": null,
+              "audiomack": null,
+              "iheartRadio": null,
+              "deezer": null,
+              "anghami": null,
+              "boomplay": null,
+              "jiosaavn": null,
+              "qqMusic": null,
+              "netease": null
             },
             "buy": {
               "payhip": null,
@@ -56,7 +82,19 @@
           "links": {
             "listen": {
               "spotify": "https://open.spotify.com/track/7cbaTiROO9JMW0N1Gx2thB",
-              "youtubeMusic": "https://music.youtube.com/watch?v=QPtDqOh4HSw"
+              "youtubeMusic": "https://music.youtube.com/watch?v=QPtDqOh4HSw",
+              "appleMusic": null,
+              "amazonMusic": "https://music.amazon.com/tracks/B0HTDZWRC4",
+              "qobuz": null,
+              "pandora": null,
+              "audiomack": null,
+              "iheartRadio": null,
+              "deezer": null,
+              "anghami": null,
+              "boomplay": null,
+              "jiosaavn": null,
+              "qqMusic": null,
+              "netease": null
             },
             "buy": {
               "payhip": null,
@@ -80,7 +118,19 @@
           "links": {
             "listen": {
               "spotify": "https://open.spotify.com/track/1k4Sby3P77oVD6TyK7qfjN",
-              "youtubeMusic": "https://music.youtube.com/watch?v=6IdWC13haCQ"
+              "youtubeMusic": "https://music.youtube.com/watch?v=6IdWC13haCQ",
+              "appleMusic": null,
+              "amazonMusic": "https://music.amazon.co.uk/albums/B0HMQCNCMT",
+              "qobuz": null,
+              "pandora": null,
+              "audiomack": null,
+              "iheartRadio": null,
+              "deezer": null,
+              "anghami": null,
+              "boomplay": null,
+              "jiosaavn": null,
+              "qqMusic": null,
+              "netease": null
             },
             "buy": {
               "payhip": null,
@@ -104,7 +154,19 @@
           "links": {
             "listen": {
               "spotify": "https://open.spotify.com/track/2VvAZdpd5g2HB4lfsEzYS1",
-              "youtubeMusic": "https://music.youtube.com/watch?v=di-Nj1Sc1uQ"
+              "youtubeMusic": "https://music.youtube.com/watch?v=di-Nj1Sc1uQ",
+              "appleMusic": null,
+              "amazonMusic": null,
+              "qobuz": null,
+              "pandora": null,
+              "audiomack": null,
+              "iheartRadio": null,
+              "deezer": null,
+              "anghami": null,
+              "boomplay": null,
+              "jiosaavn": null,
+              "qqMusic": null,
+              "netease": null
             },
             "buy": {
               "payhip": null,
@@ -128,7 +190,19 @@
           "links": {
             "listen": {
               "spotify": "https://open.spotify.com/track/1r6gGSwhwFqiNVPhtA4afk",
-              "youtubeMusic": "https://music.youtube.com/watch?v=xXmIoCjYUKg"
+              "youtubeMusic": "https://music.youtube.com/watch?v=xXmIoCjYUKg",
+              "appleMusic": null,
+              "amazonMusic": null,
+              "qobuz": null,
+              "pandora": null,
+              "audiomack": null,
+              "iheartRadio": null,
+              "deezer": null,
+              "anghami": null,
+              "boomplay": null,
+              "jiosaavn": null,
+              "qqMusic": null,
+              "netease": null
             },
             "buy": {
               "payhip": null,
@@ -152,7 +226,19 @@
           "links": {
             "listen": {
               "spotify": "https://open.spotify.com/track/2aETTaaD5WAERG3oSesvxX",
-              "youtubeMusic": "https://music.youtube.com/watch?v=Wf8kBtCzfLQ"
+              "youtubeMusic": "https://music.youtube.com/watch?v=Wf8kBtCzfLQ",
+              "appleMusic": null,
+              "amazonMusic": null,
+              "qobuz": null,
+              "pandora": null,
+              "audiomack": null,
+              "iheartRadio": null,
+              "deezer": null,
+              "anghami": null,
+              "boomplay": null,
+              "jiosaavn": null,
+              "qqMusic": null,
+              "netease": null
             },
             "buy": {
               "payhip": null,
@@ -177,10 +263,24 @@
       "links": {
         "listen": {
           "spotify": "https://open.spotify.com/artist/3hE9BzhvgC2mauas9TOrq7",
-          "youtubeMusic": "https://music.youtube.com/@phonkdistance"
+          "youtubeMusic": "https://music.youtube.com/@phonkdistance",
+          "appleMusic": null,
+          "amazonMusic": "https://music.amazon.com/artists/B0HRRJMQ3N/phonk-distance",
+          "qobuz": null,
+          "pandora": null,
+          "audiomack": null,
+          "iheartRadio": null,
+          "deezer": null,
+          "anghami": null,
+          "boomplay": null,
+          "jiosaavn": null,
+          "qqMusic": null,
+          "netease": null
         },
         "buy": {
-          "payhip": null
+          "payhip": null,
+          "itunes": null,
+          "qobuz": null
         },
         "follow": {},
         "support": {
@@ -198,7 +298,19 @@
           "links": {
             "listen": {
               "spotify": "https://open.spotify.com/track/1uDNzjrK76g5Ye23wd7lci",
-              "youtubeMusic": "https://music.youtube.com/watch?v=Lwg0hXzOWPk"
+              "youtubeMusic": "https://music.youtube.com/watch?v=Lwg0hXzOWPk",
+              "appleMusic": null,
+              "amazonMusic": "https://music.amazon.com/tracks/B0HTDPR7XX",
+              "qobuz": null,
+              "pandora": null,
+              "audiomack": null,
+              "iheartRadio": null,
+              "deezer": null,
+              "anghami": null,
+              "boomplay": null,
+              "jiosaavn": null,
+              "qqMusic": null,
+              "netease": null
             },
             "buy": {
               "payhip": null,
@@ -222,7 +334,19 @@
           "links": {
             "listen": {
               "spotify": "https://open.spotify.com/track/6Z4O6EYoE2g98bqcRm6kNd",
-              "youtubeMusic": "https://music.youtube.com/watch?v=KBUuWY05XQg"
+              "youtubeMusic": "https://music.youtube.com/watch?v=KBUuWY05XQg",
+              "appleMusic": null,
+              "amazonMusic": "https://music.amazon.com/tracks/B0HT872XSH",
+              "qobuz": null,
+              "pandora": null,
+              "audiomack": null,
+              "iheartRadio": null,
+              "deezer": null,
+              "anghami": null,
+              "boomplay": null,
+              "jiosaavn": null,
+              "qqMusic": null,
+              "netease": null
             },
             "buy": {
               "payhip": null,
@@ -246,7 +370,19 @@
           "links": {
             "listen": {
               "spotify": "https://open.spotify.com/track/0DllzssV1ZiZH8dlG5uEjB",
-              "youtubeMusic": "https://music.youtube.com/watch?v=HjyFmssbqzk"
+              "youtubeMusic": "https://music.youtube.com/watch?v=HjyFmssbqzk",
+              "appleMusic": null,
+              "amazonMusic": "https://music.amazon.com/tracks/B0HRRLLH82",
+              "qobuz": null,
+              "pandora": null,
+              "audiomack": null,
+              "iheartRadio": null,
+              "deezer": null,
+              "anghami": null,
+              "boomplay": null,
+              "jiosaavn": null,
+              "qqMusic": null,
+              "netease": null
             },
             "buy": {
               "payhip": null,
@@ -271,10 +407,24 @@
       "links": {
         "listen": {
           "spotify": "https://open.spotify.com/artist/5aEeYcKmDGHz1hgS1uOHnW",
-          "youtubeMusic": "https://music.youtube.com/channel/UCG935qcBYITjnh-PXUtkkOg"
+          "youtubeMusic": "https://music.youtube.com/channel/UCG935qcBYITjnh-PXUtkkOg",
+          "appleMusic": null,
+          "amazonMusic": "https://music.amazon.com/artists/B0HT8CYNY2/absentum",
+          "qobuz": null,
+          "pandora": null,
+          "audiomack": null,
+          "iheartRadio": null,
+          "deezer": null,
+          "anghami": null,
+          "boomplay": null,
+          "jiosaavn": null,
+          "qqMusic": null,
+          "netease": null
         },
         "buy": {
-          "payhip": null
+          "payhip": null,
+          "itunes": null,
+          "qobuz": null
         },
         "follow": {},
         "support": {
@@ -292,7 +442,19 @@
           "links": {
             "listen": {
               "spotify": "https://open.spotify.com/track/73nT1IMEvwsVs10HKGbgiq",
-              "youtubeMusic": "https://music.youtube.com/watch?v=vuknyHwvsSg"
+              "youtubeMusic": "https://music.youtube.com/watch?v=vuknyHwvsSg",
+              "appleMusic": null,
+              "amazonMusic": "https://music.amazon.com/tracks/B0HT8PTJHL",
+              "qobuz": null,
+              "pandora": null,
+              "audiomack": null,
+              "iheartRadio": null,
+              "deezer": null,
+              "anghami": null,
+              "boomplay": null,
+              "jiosaavn": null,
+              "qqMusic": null,
+              "netease": null
             },
             "buy": {
               "payhip": null,
@@ -316,7 +478,19 @@
           "links": {
             "listen": {
               "spotify": "https://open.spotify.com/track/43Kb4MPGrWk96T07LHKhNZ",
-              "youtubeMusic": "https://music.youtube.com/playlist?list=OLAK5uy_ln_CvKSKe4XYYFm29KBzdFejYsza2FbEA"
+              "youtubeMusic": "https://music.youtube.com/playlist?list=OLAK5uy_ln_CvKSKe4XYYFm29KBzdFejYsza2FbEA",
+              "appleMusic": null,
+              "amazonMusic": "https://music.amazon.com/tracks/B0HT8NV2MV",
+              "qobuz": null,
+              "pandora": null,
+              "audiomack": null,
+              "iheartRadio": null,
+              "deezer": null,
+              "anghami": null,
+              "boomplay": null,
+              "jiosaavn": null,
+              "qqMusic": null,
+              "netease": null
             },
             "buy": {
               "payhip": null,
@@ -341,10 +515,24 @@
       "links": {
         "listen": {
           "spotify": "https://open.spotify.com/artist/00F15NcPtOAZLARkk8IW2V",
-          "youtubeMusic": "https://music.youtube.com/channel/UC-jxZV5Ze0-hZz4NZhZl2aQ"
+          "youtubeMusic": "https://music.youtube.com/channel/UC-jxZV5Ze0-hZz4NZhZl2aQ",
+          "appleMusic": null,
+          "amazonMusic": null,
+          "qobuz": null,
+          "pandora": null,
+          "audiomack": null,
+          "iheartRadio": null,
+          "deezer": null,
+          "anghami": null,
+          "boomplay": null,
+          "jiosaavn": null,
+          "qqMusic": null,
+          "netease": null
         },
         "buy": {
-          "payhip": null
+          "payhip": null,
+          "itunes": null,
+          "qobuz": null
         },
         "follow": {},
         "support": {
@@ -362,7 +550,19 @@
           "links": {
             "listen": {
               "spotify": "https://open.spotify.com/track/2AESCqeOtvaBmiyhIt5E2z",
-              "youtubeMusic": "https://music.youtube.com/watch?v=uJbuM6y0Zag"
+              "youtubeMusic": "https://music.youtube.com/watch?v=uJbuM6y0Zag",
+              "appleMusic": null,
+              "amazonMusic": "https://music.amazon.ca/tracks/B0HP9WHWV4",
+              "qobuz": null,
+              "pandora": null,
+              "audiomack": null,
+              "iheartRadio": null,
+              "deezer": null,
+              "anghami": null,
+              "boomplay": null,
+              "jiosaavn": null,
+              "qqMusic": null,
+              "netease": null
             },
             "buy": {
               "payhip": null,
@@ -387,10 +587,24 @@
       "links": {
         "listen": {
           "spotify": "https://open.spotify.com/artist/2flcFgxrCc0bn4nkjHzEdj",
-          "youtubeMusic": "https://music.youtube.com/channel/UCW77svYRyDcFylSHoPjF3GQ"
+          "youtubeMusic": "https://music.youtube.com/channel/UCW77svYRyDcFylSHoPjF3GQ",
+          "appleMusic": null,
+          "amazonMusic": null,
+          "qobuz": null,
+          "pandora": null,
+          "audiomack": null,
+          "iheartRadio": null,
+          "deezer": null,
+          "anghami": null,
+          "boomplay": null,
+          "jiosaavn": null,
+          "qqMusic": null,
+          "netease": null
         },
         "buy": {
-          "payhip": null
+          "payhip": null,
+          "itunes": null,
+          "qobuz": null
         },
         "follow": {},
         "support": {
@@ -408,7 +622,19 @@
           "links": {
             "listen": {
               "spotify": "https://open.spotify.com/album/5gTzGVtPxlrw2OsRb3GFdo",
-              "youtubeMusic": "https://music.youtube.com/watch?v=HKghSsmc61w"
+              "youtubeMusic": "https://music.youtube.com/watch?v=HKghSsmc61w",
+              "appleMusic": null,
+              "amazonMusic": null,
+              "qobuz": null,
+              "pandora": null,
+              "audiomack": null,
+              "iheartRadio": null,
+              "deezer": null,
+              "anghami": null,
+              "boomplay": null,
+              "jiosaavn": null,
+              "qqMusic": null,
+              "netease": null
             },
             "buy": {
               "payhip": null,
