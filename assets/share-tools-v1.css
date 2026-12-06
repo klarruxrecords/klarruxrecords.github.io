@@ -1,0 +1,10 @@
+/* Share tools — same visual arrangement as the original release overview. */
+.category-destination .release-share-tools{box-sizing:border-box;width:100%;max-width:560px;margin:20px 0 30px auto}
+.category-destination .release-share-tools .share{border:0;background:none;color:#b9b5b7;padding:14px 0 0;display:flex;align-items:center;gap:8px;font:400 13px/1.5 system-ui,sans-serif;cursor:pointer}
+.category-destination .release-share-tools .share:hover{color:#fff}
+.category-destination .release-share-tools .notice{font-size:12px;color:#b9b5b7;min-height:20px;margin-top:6px}
+.category-destination .release-share-tools .qr-content img{width:min(320px,100%);height:auto;aspect-ratio:360 / 440}
+.category-destination .related{border-top:1px solid #ffffff24;padding:22px 0 0;margin-top:36px}
+.category-destination .related a{display:inline-flex;align-items:center;gap:8px;color:#e0e0e0;font-size:13px}
+.category-destination .related a:hover{text-decoration:underline}
+@media(max-width:760px){.category-destination .release-share-tools{max-width:none;margin-left:0}}
