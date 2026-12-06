@@ -2,8 +2,9 @@
    Set the public Measurement ID here after the label creates its Web data stream. */
 (() => {
   'use strict';
-  const id = ''; // G-XXXXXXXXXX
-  if (!/^G-[A-Z0-9]+$/.test(id)) return;
+  const id = 'G-FXYG0T7VM1'; // Public measurement identifier
+  const enabled = false; // Enable only after privacy notice and consent checks are complete.
+  if (!enabled || !/^G-[A-Z0-9]+$/.test(id)) return;
   const key = 'klarrux_analytics_consent_v1';
   let choice = null, started = false;
   try { choice = localStorage.getItem(key); } catch (_) {}
@@ -45,7 +46,7 @@
     box.className = 'kr-consent';
     box.setAttribute('aria-label','Analytics preferences');
     box.hidden = choice === 'allow' || choice === 'deny';
-    box.innerHTML = '<strong>Privacy preferences</strong><p>Optional Google Analytics measures page visits and music-link clicks. Analytics cookies are only used if you allow them. Advertising personalization is disabled. You can change your choice at any time. <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google privacy policy</a>.</p><div class="kr-consent-actions"><button type="button" data-choice="allow">Allow analytics</button><button type="button" data-choice="deny">Decline analytics</button></div>';
+    box.innerHTML = '<strong>Privacy preferences</strong><p>Optional Google Analytics measures page visits and music-link clicks. Analytics cookies are only used if you allow them. Advertising personalization is disabled. You can change your choice at any time. <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google privacy policy</a>. <a href="/privacy/">Site privacy notice</a>.</p><div class="kr-consent-actions"><button type="button" data-choice="allow">Allow analytics</button><button type="button" data-choice="deny">Decline analytics</button></div>';
     box.addEventListener('click', e => {
       const b = e.target.closest('[data-choice]');
       if (!b) return;
