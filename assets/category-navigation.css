@@ -60,3 +60,19 @@
 .listen-destination .service-search .arrow{margin-left:0}
 @media(max-width:760px){.listen-destination .destination-layout{grid-template-columns:minmax(0,390px);gap:20px}.listen-destination .destination-art{max-width:100%}.listen-destination .listen-artwork h1{margin-top:12px}.listen-destination .destination-content{max-width:100%}}
 @media(max-width:360px){.listen-destination .listen-only .platform{gap:7px;padding:0 9px}.listen-destination .platform .service-mode{font-size:9px!important}}
+
+/* Shared release identity — same caption beneath every full-size cover. */
+.release-page .detail.release-centered{display:grid;grid-template-columns:minmax(0,440px);justify-content:center;align-items:start;gap:0;margin:32px auto 30px}
+.release-page .detail.release-centered .release-artwork{min-width:0}
+.release-caption{width:100%;min-width:0;margin-top:22px}
+.release-page .detail .release-caption h1,.category-destination .release-caption h1{font-family:Impact,"Arial Narrow","Roboto Condensed",system-ui,sans-serif;font-weight:900;font-stretch:condensed;font-size:clamp(34px,4.3vw,60px);line-height:1.02;letter-spacing:-.035em;margin:12px 0 17px;overflow-wrap:anywhere;color:#f0f1f3}
+.release-caption .eyebrow{font:700 11px/1.5 system-ui,sans-serif;letter-spacing:.19em;color:var(--artist-light,#d8c19b);text-transform:uppercase}
+.release-caption .artist{font:600 13px/1.5 system-ui,sans-serif;letter-spacing:.14em;color:#b9b5b7}
+.release-page .detail .release-caption .intro,.category-destination .release-caption .intro{font:400 15px/1.6 system-ui,sans-serif;margin:16px 0 0;color:#b9b5b7;max-width:none}
+.category-destination.listen-destination .destination-layout,.category-destination.release-category .destination-layout{grid-template-columns:repeat(2,minmax(0,440px));gap:clamp(24px,4vw,48px);justify-content:center;align-items:start}
+.category-destination.listen-destination .destination-content,.category-destination.release-category .destination-content{width:100%;max-width:none;min-width:0}
+.category-destination .listen-artwork .destination-art,.category-destination .release-artwork .destination-art{width:100%;max-width:none}
+.category-destination.listen-destination .listen-only,.category-destination.listen-destination .link-group[data-category="listen"]{width:100%;margin:0;box-sizing:border-box}
+.category-destination.listen-destination .listen-only .platform{height:50px;min-height:50px;max-height:50px}
+.category-destination.release-category .destination-content>.link-group{margin:0}
+@media(max-width:760px){.category-destination.listen-destination .destination-layout,.category-destination.release-category .destination-layout{grid-template-columns:minmax(0,440px);gap:24px}.release-page .detail.release-centered{margin-top:24px}.release-caption{margin-top:16px}.release-page .detail .release-caption h1,.category-destination .release-caption h1{font-size:clamp(32px,8vw,48px)}}
