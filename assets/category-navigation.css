@@ -83,3 +83,14 @@
 .category-destination.listen-destination .listen-only .link-group{box-sizing:border-box;width:100%;margin:0}
 .category-destination.listen-destination .release-caption h1,.category-destination.release-category .release-caption h1,.release-page .detail .release-caption h1{font-family:Impact,"Arial Narrow","Roboto Condensed",system-ui,sans-serif;font-weight:900;font-stretch:condensed;overflow-wrap:anywhere}
 @media(max-width:760px){.category-destination.listen-destination .destination-layout{grid-template-columns:minmax(0,var(--column-width))}}
+
+/* FOLLOW: match the approved SUPPORT panel, using the existing blue category accent. */
+.follow-destination .link-group[data-category="follow"] .link-pending strong{color:var(--group-color)}
+.follow-destination .link-group[data-category="follow"] .link-pending strong::before{content:none}
+.follow-destination .link-pending strong svg{width:17px;height:17px;flex:0 0 17px}
+.follow-destination .destination-content>.link-group{margin:0}
+@media(min-width:761px) and (max-width:900px){
+.follow-destination .destination-content h1{font-size:34px;margin:8px 0 10px}
+.follow-destination .destination-content>.intro{margin-bottom:14px}
+.follow-destination .link-pending{min-height:30px;padding:6px 0}
+}
