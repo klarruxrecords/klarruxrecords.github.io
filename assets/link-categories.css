@@ -56,3 +56,9 @@ body[data-artist] .card:hover{border-color:var(--artist-light)}
 .category-info h3::before{width:27px;height:27px;flex-basis:27px}
 .hero-btn[data-icon]::before{width:18px;height:18px;flex-basis:18px}
 @media(max-width:540px){.link-group-title::before{width:21px;height:21px;flex-basis:21px}.link-pending strong{gap:7px}}
+
+/* Artwork-derived ambience. Preserve the square cover and all existing links. */
+body.release-page{position:relative;isolation:isolate}
+body.release-page::before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:0 0 auto;height:min(800px,100vh);background-image:linear-gradient(180deg,#0b0d1088,#0b0d10 96%),var(--release-art);background-size:cover;background-position:center;filter:blur(28px);opacity:.44}
+body.release-page .detail>div:last-child{position:relative}
+@media(max-width:540px){body.release-page::before{height:620px;filter:blur(18px);opacity:.30}}
