@@ -15,3 +15,5 @@
 .card .link-group-title{font-size:10px;margin:0 0 7px;color:#a6d8bd;letter-spacing:.13em}
 @media(max-width:540px){.link-group{padding:10px 11px}.link-groups{gap:10px}.hero .link-group .platform{flex:1 1 130px}.card .platforms{flex-wrap:wrap}.card .platform{flex:1 1 auto}}
 @media(prefers-reduced-motion:reduce){.platform{transition:none!important}}
+
+.link-group[data-category="support"]{--group-color:#d8a8bd}
