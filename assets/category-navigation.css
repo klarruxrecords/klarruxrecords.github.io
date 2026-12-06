@@ -43,3 +43,20 @@
 @media(max-width:760px){.category-nav .category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.category-nav .category-info{min-height:110px;padding:14px 12px}.category-nav-heading{margin-bottom:16px}.category-destination .destination-layout{grid-template-columns:1fr;gap:22px}.category-destination .destination-art{max-width:360px}.release-share-tools{margin-left:0}}
 @media(max-width:340px){.category-nav-heading>span{display:none}.category-nav .category-info{padding:12px 9px}.category-nav .category-info h3{font-size:11px;letter-spacing:.08em;gap:6px}.category-nav .category-info p{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.category-nav .category-info{transition:none!important}}
+
+/* Listening pages: align artwork and menu at the top; consistent platform rows. */
+.listen-destination .destination-layout{grid-template-columns:minmax(0,440px) minmax(0,390px);justify-content:center;gap:clamp(24px,4vw,48px);align-items:start}
+.listen-destination .listen-artwork{min-width:0}
+.listen-destination .listen-artwork h1{font:650 clamp(24px,3.4vw,36px)/1.2 system-ui,sans-serif;margin:16px 0 8px;overflow-wrap:anywhere}
+.listen-destination .listen-artwork .context-title{margin:0 0 6px}
+.listen-destination .destination-content{width:100%;max-width:390px}
+.listen-destination .listen-only{margin:0}
+.listen-destination .listen-only .link-group{padding:12px 12px 14px}
+.listen-destination .listen-only .platforms{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+.listen-destination .listen-only .platform{box-sizing:border-box;display:flex;width:100%;height:50px;min-height:50px;max-height:50px;padding:0 13px;gap:10px;line-height:1.2;font-size:13px;align-items:center;justify-content:flex-start}
+.listen-destination .platform svg,.listen-destination .platform .service-icon{display:flex;align-items:center;justify-content:center;width:24px;height:24px;min-width:24px;flex:0 0 24px;line-height:24px;font-size:24px}
+.listen-destination .platform .arrow{margin-left:auto;flex:0 0 auto;line-height:1}
+.listen-destination .platform .service-mode{margin-left:auto!important;flex:0 0 auto;line-height:1}
+.listen-destination .service-search .arrow{margin-left:0}
+@media(max-width:760px){.listen-destination .destination-layout{grid-template-columns:minmax(0,390px);gap:20px}.listen-destination .destination-art{max-width:100%}.listen-destination .listen-artwork h1{margin-top:12px}.listen-destination .destination-content{max-width:100%}}
+@media(max-width:360px){.listen-destination .listen-only .platform{gap:7px;padding:0 9px}.listen-destination .platform .service-mode{font-size:9px!important}}
