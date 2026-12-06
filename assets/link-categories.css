@@ -62,3 +62,12 @@ body.release-page{position:relative;isolation:isolate}
 body.release-page::before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:0 0 auto;height:min(800px,100vh);background-image:linear-gradient(180deg,#0b0d1088,#0b0d10 96%),var(--release-art);background-size:cover;background-position:center;filter:blur(28px);opacity:.44}
 body.release-page .detail>div:last-child{position:relative}
 @media(max-width:540px){body.release-page::before{height:620px;filter:blur(18px);opacity:.30}}
+
+/* Local QR sharing: collapsed by default, no popup or third-party request. */
+.qr-panel{margin-top:8px;padding:10px 14px;border:1px solid #ffffff24;border-radius:9px;background:#101318b3;max-width:100%}
+.qr-panel summary{cursor:pointer;color:#ddd3bf;font-size:13px;font-weight:600;padding:3px 0}
+.qr-panel summary:focus-visible,.qr-panel a:focus-visible{outline:2px solid #e1c499;outline-offset:3px}
+.qr-content{padding:12px 0 4px;display:grid;justify-items:start;gap:8px}
+.qr-content img{display:block;width:min(180px,100%);height:auto;aspect-ratio:1;border-radius:5px}
+.qr-content p{margin:0;color:#c2c7ce;font-size:12px}
+.qr-content a{color:#e1c499;text-decoration:underline;font-size:12px;text-underline-offset:3px}
