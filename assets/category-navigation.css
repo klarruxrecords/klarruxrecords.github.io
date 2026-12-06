@@ -103,3 +103,6 @@
 .follow-destination .link-group[data-category="follow"] .link-pending small{line-height:1.4;margin:0}
 @media(min-width:761px) and (max-width:900px){.follow-destination .link-group[data-category="follow"]{--follow-row-height:30px}}
 @media(max-width:360px){.follow-destination .link-group[data-category="follow"] .link-pending{gap:7px}.follow-destination .link-group[data-category="follow"] .link-pending strong{gap:7px}}
+
+/* The last FOLLOW row ends at the panel border; no extra bottom padding. */
+.follow-destination .link-group[data-category="follow"]{padding-bottom:0}
