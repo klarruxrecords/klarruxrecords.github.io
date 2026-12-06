@@ -17,3 +17,28 @@
 @media(prefers-reduced-motion:reduce){.platform{transition:none!important}}
 
 .link-group[data-category="support"]{--group-color:#d8a8bd}
+
+/* Cinematic identity: artist-specific restrained palettes and readable panels */
+body[data-artist="adrianvoiden"]{--artist-light:#adb8c8;--artist-glow:#35404d}
+body[data-artist="phonkdistance"]{--artist-light:#e0a0a0;--artist-glow:#50292c}
+body[data-artist="absentum"]{--artist-light:#a8c9dc;--artist-glow:#253f59}
+body[data-artist="devilsneedle"]{--artist-light:#e0b3a3;--artist-glow:#4b302a}
+body[data-artist="neprodan"]{--artist-light:#d7b98d;--artist-glow:#45372a}
+body[data-artist]{background:radial-gradient(ellipse at 82% 8%,var(--artist-glow) 0%,transparent 54%),linear-gradient(150deg,#13171d,#090b0e 72%);background-repeat:no-repeat;background-attachment:fixed}
+body[data-artist] .eyebrow.listen,body[data-artist] .section-heading h2{color:var(--artist-light)}
+body[data-artist] .art{box-shadow:0 14px 45px #0005}
+body[data-artist] .card{background:linear-gradient(150deg,#22272d,#111418);border-color:#ffffff22}
+body[data-artist] .card .art{box-shadow:none}
+body[data-artist] .card:hover{border-color:var(--artist-light)}
+.link-group{background:#101318bd}
+.link-group-title{display:flex;align-items:center;gap:9px}
+.link-group-title::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.link-group .platform{border-radius:8px}
+.link-pending{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px;padding:8px 0;color:#c2c7ce;font-size:12px;line-height:1.4}
+.link-pending+.link-pending{border-top:1px solid #ffffff13}
+.link-pending strong{font-weight:600;color:#d4d7dc}
+.link-pending small{font-size:10px;color:#aeb5be;white-space:nowrap}
+.link-group[data-category="buy"] .link-pending strong{color:#e4c28b}
+.link-group[data-category="support"] .link-pending strong{color:#d8a8bd}
+@media(min-width:760px){.link-groups{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.link-group[data-category="listen"]{grid-column:1/-1}.link-group[data-category="follow"]{grid-column:1/-1;grid-row:3}.link-group[data-category="support"]{grid-column:2;grid-row:2}.link-group[data-category="buy"]{grid-column:1;grid-row:2}}
+@media(max-width:540px){body[data-artist]{background-attachment:scroll}.hero h1{overflow-wrap:anywhere}.hero .art,.detail .art{aspect-ratio:1}.link-pending{min-height:36px}}
