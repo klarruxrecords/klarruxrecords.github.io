@@ -76,3 +76,10 @@
 .category-destination.listen-destination .listen-only .platform{height:50px;min-height:50px;max-height:50px}
 .category-destination.release-category .destination-content>.link-group{margin:0}
 @media(max-width:760px){.category-destination.listen-destination .destination-layout,.category-destination.release-category .destination-layout{grid-template-columns:minmax(0,440px);gap:24px}.release-page .detail.release-centered{margin-top:24px}.release-caption{margin-top:16px}.release-page .detail .release-caption h1,.category-destination .release-caption h1{font-size:clamp(32px,8vw,48px)}}
+
+/* Exact paired widths: outer LISTEN panel and square artwork share equal grid tracks. */
+.category-destination.listen-destination .destination-layout{--column-width:440px;grid-template-columns:repeat(2,minmax(0,var(--column-width)));align-items:start;justify-content:center}
+.category-destination.listen-destination .listen-artwork,.category-destination.listen-destination .destination-content,.category-destination.listen-destination .destination-art{width:100%;max-width:none;min-width:0}
+.category-destination.listen-destination .listen-only .link-group{box-sizing:border-box;width:100%;margin:0}
+.category-destination.listen-destination .release-caption h1,.category-destination.release-category .release-caption h1,.release-page .detail .release-caption h1{font-family:Impact,"Arial Narrow","Roboto Condensed",system-ui,sans-serif;font-weight:900;font-stretch:condensed;overflow-wrap:anywhere}
+@media(max-width:760px){.category-destination.listen-destination .destination-layout{grid-template-columns:minmax(0,var(--column-width))}}
