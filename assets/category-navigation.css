@@ -94,3 +94,12 @@
 .follow-destination .destination-content>.intro{margin-bottom:14px}
 .follow-destination .link-pending{min-height:30px;padding:6px 0}
 }
+
+/* Equal FOLLOW row tracks: divider thickness is included in every row. */
+.follow-destination .link-group[data-category="follow"]{--follow-row-height:36px}
+.follow-destination .link-group[data-category="follow"] .link-pending{box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;height:var(--follow-row-height);min-height:var(--follow-row-height);max-height:var(--follow-row-height);padding:0;border:0;border-bottom:1px solid #ffffff13}
+.follow-destination .link-group[data-category="follow"] .link-pending:last-child{border-bottom-color:transparent}
+.follow-destination .link-group[data-category="follow"] .link-pending strong{display:flex;align-items:center;gap:10px;line-height:1.4;margin:0;min-width:0}
+.follow-destination .link-group[data-category="follow"] .link-pending small{line-height:1.4;margin:0}
+@media(min-width:761px) and (max-width:900px){.follow-destination .link-group[data-category="follow"]{--follow-row-height:30px}}
+@media(max-width:360px){.follow-destination .link-group[data-category="follow"] .link-pending{gap:7px}.follow-destination .link-group[data-category="follow"] .link-pending strong{gap:7px}}
