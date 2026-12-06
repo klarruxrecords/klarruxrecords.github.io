@@ -99,3 +99,9 @@ body[data-artist] .listen-only{display:block;margin-bottom:12px}
 .bottom-action-grid .link-pending strong{font-size:12px;min-width:0}
 @media(max-width:760px){.bottom-action-grid{grid-template-columns:1fr}.artist-actions{margin-top:26px}}
 @media(max-width:540px){body.artist-page .hero>a:last-child{order:-1}body.artist-page .hero .art,body.release-page .detail .art{aspect-ratio:1}.listen-only .platform{min-height:48px}}
+
+/* Minimal QR and seven primary listening choices */
+.qr-content img{aspect-ratio:360 / 440}
+.service-search:hover,.service-search:focus-visible{border-color:var(--service-color)!important;background:color-mix(in srgb,var(--service-color) 10%,#151920)}
+.service-search .arrow{margin-left:0}
+.stream-pending p{margin:8px 0 0;font-size:12px;color:#aeb5bf}
