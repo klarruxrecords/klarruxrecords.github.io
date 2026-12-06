@@ -37,8 +37,8 @@ body[data-artist] .card:hover{border-color:var(--artist-light)}
 .link-pending{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px;padding:8px 0;color:#c2c7ce;font-size:12px;line-height:1.4}
 .link-pending+.link-pending{border-top:1px solid #ffffff13}
 .link-pending strong{font-weight:600;color:#d4d7dc}
-.link-pending small{font-size:10px;color:#aeb5be;white-space:nowrap}
+.link-pending small{font-size:10px;color:#aeb5be;text-align:right;flex:none}.link-pending strong{min-width:0;overflow-wrap:anywhere}
 .link-group[data-category="buy"] .link-pending strong{color:#e4c28b}
 .link-group[data-category="support"] .link-pending strong{color:#d8a8bd}
-@media(min-width:760px){.link-groups{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.link-group[data-category="listen"]{grid-column:1/-1}.link-group[data-category="follow"]{grid-column:1/-1;grid-row:3}.link-group[data-category="support"]{grid-column:2;grid-row:2}.link-group[data-category="buy"]{grid-column:1;grid-row:2}}
+@media(min-width:1000px){.link-groups{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.link-group[data-category="listen"],.link-group[data-category="support"]{grid-column:1/-1}}
 @media(max-width:540px){body[data-artist]{background-attachment:scroll}.hero h1{overflow-wrap:anywhere}.hero .art,.detail .art{aspect-ratio:1}.link-pending{min-height:36px}}
