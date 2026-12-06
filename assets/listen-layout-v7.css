@@ -1,0 +1,25 @@
+/* LISTEN follows the approved FOLLOW desktop geometry. */
+.category-destination.listen-destination .destination-layout{
+ grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
+ justify-content:stretch;gap:40px;align-items:start;
+}
+.category-destination.listen-destination .listen-artwork{width:100%;max-width:440px;min-width:0}
+.category-destination.listen-destination .listen-artwork .destination-art{width:100%;max-width:440px}
+.category-destination.listen-destination .destination-content{width:100%;max-width:none;min-width:0}
+.category-destination.listen-destination .destination-content .listen-heading{
+ font:400 clamp(34px,5vw,60px)/1.1 Georgia,serif;
+ margin:8px 0 14px;color:#81d6aa;letter-spacing:normal;
+}
+.category-destination.listen-destination .destination-content .listen-only{width:100%;margin:0}
+@media(min-width:761px) and (max-width:900px){
+ .category-destination.listen-destination .destination-content .listen-heading{font-size:34px;margin:8px 0 10px}
+ .category-destination.listen-destination .destination-content>.intro{margin-bottom:14px}
+}
+@media(max-width:760px){
+ .category-destination.listen-destination .destination-layout{grid-template-columns:minmax(0,1fr);gap:22px}
+ .category-destination.listen-destination .listen-artwork{max-width:360px}
+}
+
+/* V7: seven fixed listening rows, without a collapsible platform list. */
+@media(min-width:901px){.category-destination.listen-destination .destination-content .link-group[data-category="listen"]{--panel-row-height:32px}}
+.category-destination.listen-destination .destination-content .link-group[data-category="listen"] .platforms>.platform:last-child{border-bottom-color:transparent!important}
