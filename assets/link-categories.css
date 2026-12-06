@@ -77,3 +77,25 @@ body.release-page .detail>div:last-child{position:relative}
 .qr-content img{display:block;width:min(320px,100%);height:auto;aspect-ratio:360 / 490;object-fit:contain;border-radius:12px;box-shadow:0 12px 28px #0005}
 .qr-content a{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:7px 14px;border:1px solid #e1c49955;border-radius:8px;text-decoration:none}
 .qr-content a:hover{background:#e1c49913;border-color:#e1c499}
+
+/* Listening-first layout: cover left, title and streaming options right. */
+body.artist-page .hero,body.release-page .detail{align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+body.artist-page .hero>a:last-child{grid-column:1;grid-row:1;min-width:0}
+body.artist-page .hero>div:first-child{grid-column:2;grid-row:1;min-width:0}
+body.artist-page .hero .art img,body.release-page .detail .art img{width:100%;height:auto;aspect-ratio:1;object-fit:contain;display:block}
+body[data-artist] .listen-only{display:block;margin-bottom:12px}
+.listen-only .platforms{display:grid;grid-template-columns:1fr;gap:9px}
+.listen-only .platform{width:100%;justify-content:flex-start;min-height:48px}
+.amazon-platform{border-color:#82ccf340!important}
+.amazon-platform:hover{border-color:#82ccf3!important}
+.stream-pending{margin-top:12px;border-top:1px solid #ffffff18;padding-top:10px;color:#aeb5bf;font-size:12px}
+.stream-pending summary{cursor:pointer;line-height:1.5}
+.stream-pending-list{display:flex;flex-wrap:wrap;gap:6px;padding-top:9px}
+.stream-pending-list span{border:1px solid #ffffff1c;border-radius:5px;padding:5px 8px;color:#aeb5bf}
+.artist-actions{margin:36px 0 12px}
+.bottom-action-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.bottom-action-grid .link-group{border-left:1px solid #ffffff22;border-top:3px solid var(--group-color);padding:16px;background:#101318b3;margin:0}
+.bottom-action-grid .link-pending{gap:6px}
+.bottom-action-grid .link-pending strong{font-size:12px;min-width:0}
+@media(max-width:760px){.bottom-action-grid{grid-template-columns:1fr}.artist-actions{margin-top:26px}}
+@media(max-width:540px){body.artist-page .hero>a:last-child{order:-1}body.artist-page .hero .art,body.release-page .detail .art{aspect-ratio:1}.listen-only .platform{min-height:48px}}
