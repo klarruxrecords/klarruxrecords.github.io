@@ -1,0 +1,20 @@
+/* Release overview: same full-width two-column hero as the artist profile. */
+body.release-page .detail.release-overview{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;
+ justify-content:stretch;gap:60px;width:100%;max-width:none;margin:38px 0 58px;
+}
+body.release-page .detail.release-overview>.art{width:100%;min-width:0;aspect-ratio:1;height:auto}
+body.release-page .detail.release-overview>.release-caption{min-width:0;width:100%;margin:0}
+body.release-page .detail.release-overview .release-caption h1{
+ font-size:clamp(36px,5.4vw,76px);line-height:1.02;overflow-wrap:anywhere;
+}
+@media(max-width:800px){body.release-page .detail.release-overview{gap:28px;margin:30px 0 40px}}
+@media(max-width:540px){
+ body.release-page .detail.release-overview{grid-template-columns:minmax(0,1fr);gap:24px;margin:24px 0 38px}
+ body.release-page .detail.release-overview .release-caption h1{font-size:clamp(32px,8vw,48px)}
+}
+/* Release-context Follow / Support use the already approved category geometry. */
+.category-destination.release-context .destination-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px;align-items:start}
+.category-destination.release-context .release-artwork{min-width:0;max-width:440px}
+.category-destination.release-context .destination-art{width:100%;max-width:440px}
+@media(max-width:760px){.category-destination.release-context .destination-layout{grid-template-columns:minmax(0,1fr);gap:22px}}
