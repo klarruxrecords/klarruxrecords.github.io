@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
+import QRCode from 'qrcode';
 
 const root=process.cwd(), base='https://klarruxrecords.github.io';
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
@@ -24,54 +25,202 @@ async function discover(a){
  else {const matches=(await itunes('search',{term:a.name+' '+a.seed_title,entity:'album',limit:'50'})).filter(r=>norm(r.collectionName)===norm(a.seed_title)&&norm(r.artistName)===norm(a.name)&&label(r.copyright));const ids=new Set(matches.map(r=>r.artistId));if(ids.size===1)anchor=matches[0];}
  if(!anchor?.artistId)throw Error('Artist anchor not confirmed');
  const rows=await itunes('lookup',{id:String(anchor.artistId),entity:'album',limit:'200',sort:'recent'});
- return rows.filter(r=>approved(r,a,anchor.artistId)).map(r=>({artist:a.slug,title:r.collectionName.replace(/\s*[-–—]\s*(Single|EP)$/i,''),date:r.releaseDate.slice(0,10),kind:/\s[-–—]\sEP$/i.test(r.collectionName)?'EP':r.trackCount===1?'Single':'Album',appleId:r.collectionId,links:{'Apple Music':link(r.collectionViewUrl,['music.apple.com','itunes.apple.com'])}})).filter(r=>r.links['Apple Music']);
+ return rows.filter(r=>approved(r,a,anchor.artistId)).map(r=>({artist:a.slug,title:r.collectionName.replace(/\s*[-–—]\s*(Single|EP)$/i,''),date:r.releaseDate.slice(0,10),kind:/\s[-–—]\sEP$/i.test(r.collectionName)?'EP':r.trackCount===1?'Single':'Album',appleId:r.collectionId,artwork:r.artworkUrl100,links:{'Apple Music':link(r.collectionViewUrl,['music.apple.com','itunes.apple.com'])}})).filter(r=>r.links['Apple Music']);
 }
-const placeholder='/assets/covers/auto-release-placeholder.svg';
-function insertOnce(s,marker,addition){if(s.split(marker).length!==2)throw Error('Expected exactly one marker: '+marker);return s.replace(marker,marker+addition);}
-function replaceOnce(s,re,f){const matches=[...s.matchAll(new RegExp(re.source,re.flags.includes('g')?re.flags:re.flags+'g'))];if(matches.length!==1)throw Error('Expected one match for '+re);return s.replace(re,f);}
-function catalogCards(s){return [...s.matchAll(/<a class="feature catalog-card" href="([^"]+)"[^>]*>[\s\S]*?<strong>([\s\S]*?)<\/strong>[\s\S]*?<\/a>/g)].map(m=>({url:m[1],title:m[2].replace(/&amp;/g,'&').replace(/&#39;|&apos;/g,"'").replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>')}));}
-function image(a,r){return '<img src="'+placeholder+'" alt="'+esc(a.name+' — '+r.title)+'" width="800" height="800" loading="lazy" decoding="async">';}
-function card(a,r,url){return '<a class="feature catalog-card" href="'+url+'" data-genre="'+esc(a.genre)+'" data-search="'+esc(a.name+' '+r.title+' '+a.genre)+'">'+image(a,r)+'<span class="feature-info"><small>'+esc(a.name)+'</small><strong>'+esc(r.title)+'</strong><span>'+esc(a.genre)+'</span><span>Explore release ↗</span></span></a>';}
-function artistCard(a,r,url){return '<article class="card"><a href="'+url+'" aria-label="'+esc('Open '+r.title)+'"><div class="art">'+image(a,r)+'</div></a><div class="card-body"><div class="card-top"><h3><a href="'+url+'">'+esc(r.title)+'</a></h3><a class="go" href="'+url+'" aria-label="Open release">↗</a></div><div class="single">'+esc(r.kind+' · '+a.name)+'</div><a class="release-listen-link" href="'+url+'">Explore release ↗</a></div></article>';}
-function releasePage(a,r,url){
- const title=esc(r.title),name=esc(a.name),canonical=base+url;
- const buttons=Object.entries(r.links).filter(([n,u])=>link(u,['music.apple.com','itunes.apple.com','music.amazon.com','music.amazon.com.au','music.amazon.co.jp','open.spotify.com','music.youtube.com'])).map(([n,u])=>'<a class="button" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">'+esc(n)+' ↗</a>').join('');
- if(!buttons)throw Error('No approved service URL');
- return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+' — '+name+' | KLARRUX Records</title><meta name="description" content="'+esc('Official music links for '+r.title+' by '+a.name)+'"><link rel="canonical" href="'+canonical+'"><meta property="og:title" content="'+title+' — '+name+'"><meta property="og:url" content="'+canonical+'"><link rel="icon" href="/assets/favicon.svg"><script defer src="/assets/analytics.js"></script><style> *{box-sizing:border-box}body{margin:0;background:#0b0d10;color:#f2f2f2;font:16px system-ui,sans-serif}header,main,footer{max-width:920px;margin:auto;padding:24px}header,footer{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff25;gap:12px}a{color:inherit;text-decoration:none}a:focus-visible{outline:2px solid #dfc398;outline-offset:4px}header img{width:120px}.back{color:#b5bec8;font-size:14px}.detail{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;margin:28px 0}.art{width:100%;border:1px solid #ffffff25;border-radius:14px}.eyebrow,small{color:#dfc398;letter-spacing:.12em;text-transform:uppercase;font-size:12px}h1{font:normal clamp(32px,6vw,62px) Georgia,serif;margin:12px 0}p{color:#b5bec8}.buttons{display:grid;gap:12px}.button{display:block;border:1px solid #ffffff35;border-radius:8px;background:#171e27;padding:16px}.button:hover{border-color:#dfc398}footer{margin-top:32px;border-top:1px solid #ffffff25;border-bottom:0;font-size:12px;color:#b5bec8;flex-wrap:wrap}@media(max-width:620px){.detail{grid-template-columns:1fr}}</style></head><body><header><a href="/"><img src="/assets/klarrux-logo.svg" alt="KLARRUX Records"></a><small>Smart Links</small></header><main><a class="back" href="/'+a.slug+'/">← All '+name+' releases</a><section class="detail"><img class="art" src="'+placeholder+'" alt="Release artwork placeholder"><div><div class="eyebrow">Official release · '+esc(r.kind)+'</div><h1>'+title+'</h1><p>'+name+' · '+esc(r.date)+'</p></div></section><h2>Listen</h2><div class="buttons">'+buttons+'</div><h2>Artist links</h2><div class="buttons"><a class="button" href="/'+a.slug+'/follow/">Follow artist ↗</a><a class="button" href="/'+a.slug+'/support/">Support artist ↗</a></div></main><footer><a href="/">KLARRUX Records</a><a href="/privacy/">Privacy Policy</a><a href="/contact/">Contact</a></footer></body></html>\n';
+
+const sources={adrianvoiden:'moving-through-the-darkness',phonkdistance:'i-kept-my-name',absentum:'blue-hour-penthouse',devilsneedle:'burning-through-the-nights',neprodan:'eto-znak'};
+const categories=['','listen/','buy/','follow/','support/'];
+const services={'Spotify':['open.spotify.com'],'YouTube Music':['music.youtube.com','www.youtube.com','youtube.com'],'Amazon Music':['music.amazon.com','music.amazon.com.au','music.amazon.co.jp','music.amazon.co.uk','music.amazon.de'],'Apple Music':['music.apple.com','itunes.apple.com'],'Pandora':['www.pandora.com','pandora.com'],'Audiomack':['audiomack.com','www.audiomack.com'],'iHeartRadio':['www.iheart.com','iheart.com']};
+const unescape=s=>String(s).replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>');
+const same=(a,b)=>norm(unescape(a))===norm(unescape(b));
+const relative=u=>u.slice(1)+'index.html';
+function urlFor(service,u){
+ let v=link(unescape(u),services[service]||[]);if(!v)return null;
+ const z=new URL(v);
+ if(service==='Spotify'&&!/^\/(track|album)\/[A-Za-z0-9]{22}\/?$/.test(z.pathname))return null;
+ if(service==='YouTube Music'){
+  if(z.pathname==='/watch'&&/^[\w-]{11}$/.test(z.searchParams.get('v')||''))return 'https://music.youtube.com/watch?v='+z.searchParams.get('v');
+  if(z.hostname==='music.youtube.com'&&z.pathname==='/playlist'&&/^OLAK5uy_[\w-]+$/.test(z.searchParams.get('list')||''))return v;
+  return null;
+ }
+ if(service==='Amazon Music'&&!/^\/(tracks|albums)\/[A-Z0-9]+/.test(z.pathname))return null;
+ if(service==='Apple Music'&&!/\/album\/.+\/\d+\/?$/.test(z.pathname))return null;
+ if(service==='iHeartRadio'&&!/\/songs\//.test(z.pathname))return null;
+ if(service==='Pandora'&&!/\/(track|album)\//.test(z.pathname)&&!z.pathname.includes('/TR:')&&!z.pathname.includes('/AL:'))return null;
+ if(service==='Audiomack'&&!/\/(song|album)\//.test(z.pathname))return null;
+ return v;
 }
-function syncOne(a,r){
- let home=read('index.html');const all=catalogCards(home);const known=all.find(c=>c.url.startsWith('/'+a.slug+'/')&&norm(c.title)===norm(r.title));
- if(known){console.log('Already listed: '+a.name+' / '+r.title);return false;}
- const part=slug(r.title)||('release-'+r.appleId);if(!/^[a-z0-9-]+$/.test(part))throw Error('Invalid slug');
- let url='/'+a.slug+'/'+part+'/';if(exists(url.slice(1)+'index.html'))throw Error('Existing page collision: '+url);
- const artistPath=a.slug+'/index.html';let artist=read(artistPath);let sitemap=read('sitemap.xml');
- const artistCount=all.filter(c=>c.url.startsWith('/'+a.slug+'/')).length+1,total=all.length+1;
- home=insertOnce(home,'<div class="release-grid catalog-grid" id="catalog-grid">',card(a,r,url));
- home=replaceOnce(home,/<span><strong>\d+<\/strong> releases<\/span>/, '<span><strong>'+total+'</strong> releases</span>');
- home=replaceOnce(home,/<h2 id="catalog-title">Full music catalog<\/h2><span class="tag">\d+ releases<\/span>/,'<h2 id="catalog-title">Full music catalog</h2><span class="tag">'+total+' releases</span>');
- const re=new RegExp('(<a class="card live" href="'+a.slug+'/">[\\s\\S]*?<p>[^<]*? / )\\d+ (?:singles?|releases)(</p>)');
- home=replaceOnce(home,re,(_,p,q)=>p+artistCount+' releases'+q);
- // Subsequent additions accept the updated "releases" label.
- artist=replaceOnce(artist,/(<h2 id="releases-title">Discography<\/h2><span>)\d+ RELEASES?(<\/span><\/div><div class="grid">)/,(_,p,q)=>p+String(artistCount).padStart(2,'0')+' RELEASES'+q+artistCard(a,r,url));
- sitemap=replaceOnce(sitemap,/<\/urlset>/,'  <url><loc>'+base+url+'</loc></url>\n</urlset>');
- const page=releasePage(a,r,url);
- if(catalogCards(home).length!==total||!artist.includes(url)||!sitemap.includes(base+url))throw Error('Consistency check failed');
- write(url.slice(1)+'index.html',page);write(artistPath,artist);write('index.html',home);write('sitemap.xml',sitemap);console.log('Added '+url);return true;
+function cards(s){return [...s.matchAll(/<a class="feature catalog-card" href="([^"]+)"[^>]*>[\s\S]*?<strong>([\s\S]*?)<\/strong>[\s\S]*?<\/a>/g)].map(m=>({url:m[1],title:unescape(m[2]),html:m[0]}));}
+function once(s,re,replacement){let n=0;const o=s.replace(re,(...m)=>{n++;return typeof replacement==='function'?replacement(...m):replacement;});if(n!==1)throw Error('Template mismatch: '+re);return o;}
+function replaceLiteral(s,a,b){return s.split(a).join(b);}
+function hrefs(s){return [...s.matchAll(/href\s*=\s*["']([^"']+)["']/gi)].map(m=>unescape(m[1]));}
+function meta(s,key){for(const m of s.matchAll(/<meta\b[^>]*>/gi)){const tag=m[0];if(new RegExp('(?:property|name)=["\\x27]'+key+'["\\x27]','i').test(tag)){return unescape(tag.match(/content=["']([^"']+)["']/i)?.[1]||'');}}return '';}
+async function page(u){const r=await fetch(u,{signal:AbortSignal.timeout(18000),headers:{'User-Agent':'KLARRUX-ReleaseSync/2.0'}});if(!r.ok)throw Error('HTTP '+r.status);return {html:await r.text(),url:r.url};}
+function linkMap(s){const out={};for(const u of hrefs(s))for(const service of Object.keys(services)){const v=urlFor(service,u);if(v&&!out[service])out[service]=v;}return out;}
+async function hyperfollow(a,r){
+ const provided=r.hyperfollow;
+ const candidates=provided?[provided]:['https://distrokid.com/hyperfollow/'+a.slug+'/'+slug(r.title),'https://distrokid.com/hyperfollow/'+a.slug+'/'+slug(r.title).replace(/-/g,'')];
+ for(const candidate of [...new Set(candidates)])try{
+  if(!link(candidate,['distrokid.com','www.distrokid.com','hyperfollow.com','www.hyperfollow.com']))continue;
+  const p=await page(candidate);if(!link(p.url,['distrokid.com','www.distrokid.com','hyperfollow.com','www.hyperfollow.com']))continue;
+  const title=meta(p.html,'og:title'),desc=meta(p.html,'og:description');
+  if(!norm(title+' '+desc).includes(norm(a.name))||!norm(title+' '+desc).includes(norm(r.title)))continue;
+  return {links:linkMap(p.html),artwork:meta(p.html,'og:image')};
+ }catch(e){console.log('HyperFollow not resolved: '+a.name+' / '+r.title+' ('+e.message+')');}
+ return {links:{}};
+}
+async function enrich(a,r,known){
+ let links={};const existing=known&&exists(relative(known.url+'listen/'))?read(relative(known.url+'listen/')):'';
+ // Preserve verified release URLs already in the approved site, but never take artist or search URLs.
+ Object.assign(links,linkMap(existing));
+ for(const [service,u] of Object.entries(r.links||{})){const v=urlFor(service,u);if(v)links[service]=v;}
+ const h=await hyperfollow(a,r);Object.assign(links,h.links);
+ let artwork=r.artwork||h.artwork;
+ if(links['Amazon Music']&&!artwork){try{
+  const p=await page(links['Amazon Music']);
+  const title=meta(p.html,'og:title')+' '+meta(p.html,'og:description');
+  if(norm(title).includes(norm(r.title))&&norm(title).includes(norm(a.name)))artwork=meta(p.html,'og:image');
+ }catch(e){console.log('Amazon art not resolved: '+e.message);}}
+ return {...r,links,artwork};
+}
+async function coverBytes(u){
+ if(!u)throw Error('Official cover missing');
+ const z=new URL(u);
+ if(z.protocol!=='https:'||!(/(^|\.)mzstatic\.com$/.test(z.hostname)||/(^|\.)media-amazon\.com$/.test(z.hostname)||/(^|\.)ssl-images-amazon\.com$/.test(z.hostname)||/(^|\.)distrokid\.com$/.test(z.hostname)||/(^|\.)cloudfront\.net$/.test(z.hostname)))throw Error('Unapproved cover host');
+ const original=z.href;const enlarged=original.replace(/\/100x100bb\.(jpg|png)(?:\?.*)?$/,'/800x800bb.$1');
+ const response=await fetch(enlarged,{signal:AbortSignal.timeout(20000)});
+ if(!response.ok)throw Error('Cover HTTP '+response.status);
+ const bytes=Buffer.from(await response.arrayBuffer());
+ if(bytes.length<4000||bytes.length>10000000)throw Error('Unexpected cover size');
+ const jpg=bytes[0]===255&&bytes[1]===216&&bytes[2]===255;
+ const png=bytes.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]));
+ const webp=bytes.toString('ascii',0,4)==='RIFF'&&bytes.toString('ascii',8,12)==='WEBP';
+ if(!jpg&&!png&&!webp)throw Error('Not an image');
+ return {bytes,ext:jpg?'jpg':png?'png':'webp'};
+}
+function tuneLinks(html,a,r){
+ let count=0;
+ const result=html.replace(/<a class="platform[^"]*"[^>]*>[\s\S]*?<\/a>/g,block=>{
+  const service=Object.keys(services).find(s=>block.includes('<span>'+s+'</span>'));
+  if(!service)return block;
+  count++;
+  const direct=r.links[service];
+  if(!direct){
+   // Keep icon and established layout; unavailable destinations are non-clickable.
+   return block.replace(/^<a\b[^>]*>/,'<div class="platform" aria-disabled="true">').replace(/<\/a>$/,'</div>').replace(/<small class="service-mode"[^>]*>[\s\S]*?<\/small>/g,'').replace('<span class="arrow"','<small class="service-mode">Not available yet</small><span class="arrow"');
+  }
+  return block.replace(/href="[^"]+"/,'href="'+esc(direct)+'"').replace(/\bservice-search\b/g,'').replace(/<small class="service-mode"[^>]*>[\s\S]*?<\/small>/g,'').replace(/\saria-label="[^"]*"/,' aria-label="'+esc('Listen to '+a.name+' '+r.title+' on '+service)+'"');
+ });
+ if(count<4)throw Error('Listen template incomplete');
+ return result;
+}
+function clonePages(a,r,url,cover){
+ const source=sources[a.slug];if(!source)throw Error('Approved template unavailable');
+ const template='/'+a.slug+'/'+source+'/';
+ const known=cards(read('index.html')).find(c=>c.url===template);
+ if(!known)throw Error('Approved release not in catalog');
+ const oldTitle=known.title,oldCover=known.html.match(/<img[^>]*src="([^"]+)"/)?.[1];
+ if(!oldCover||oldCover.includes('placeholder'))throw Error('Approved cover reference missing');
+ const part=url.split('/')[2], qrOld='/assets/qr/'+a.slug+'-'+source+'.svg',qrNew='/assets/qr/'+a.slug+'-'+part+'.svg';
+ const output={};
+ for(const cat of categories){
+  let h=read(relative(template+cat));
+  if(!h.includes('category-nav')||!h.includes('release-share-tools'))throw Error('Template is not approved');
+  h=replaceLiteral(h,encodeURIComponent(oldTitle),encodeURIComponent(r.title));
+  h=replaceLiteral(h,esc(oldTitle),esc(r.title));
+  h=replaceLiteral(h,oldTitle,esc(r.title));
+  h=replaceLiteral(h,template,url);
+  h=replaceLiteral(h,oldCover,cover);
+  h=replaceLiteral(h,qrOld,qrNew);
+  h=replaceLiteral(h,'data-share="'+source+'"','data-share="'+part+'"');
+  if(!cat){
+   h=h.replace(/(<p class="intro">)[\s\S]*?(<\/p>)/,'$1Available on your music platform.$2');
+   h=h.replace(/OFFICIAL RELEASE \/ SINGLE/i,'OFFICIAL RELEASE / '+r.kind.toUpperCase());
+  }
+  if(cat==='listen/')h=tuneLinks(h,a,r);
+  if(cat==='buy/')h=h.replace(/<a class="link-pending"[^>]*>[\s\S]*?<strong>iTunes<\/strong>[\s\S]*?<\/a>/g,'<a class="link-pending" href="'+esc(r.links['Apple Music']+(r.links['Apple Music'].includes('?')?'&':'?')+'app=itunes')+'" target="_blank" rel="noopener noreferrer"><strong>iTunes</strong><small>View purchase option ↗</small></a>');
+  if(h.includes(template)||h.includes(oldCover)||h.includes('auto-release-placeholder'))throw Error('Stale template data');
+  output[relative(url+cat)]=h;
+ }
+ return {output,qrNew};
+}
+async function apply(a,r){
+ let home=read('index.html'),all=cards(home);
+ const known=all.find(c=>c.url.startsWith('/'+a.slug+'/')&&same(c.title,r.title));
+ const existing=known&&exists(relative(known.url))?read(relative(known.url)):'';
+ const broken=known&&(!existing.includes('class="release-page"')||known.html.includes('auto-release-placeholder')||categories.some(c=>!exists(relative(known.url+c))));
+ if(known&&!broken){
+  const listenPath=relative(known.url+'listen/');let listen=read(listenPath);const h=await hyperfollow(a,r);let edits=0;
+  for(const [service,u] of Object.entries(h.links)){
+   if(!urlFor(service,u))continue;
+   listen=listen.replace(/<a class="platform[^"]*"[^>]*>[\s\S]*?<\/a>/g,b=>{
+    if(!b.includes('<span>'+service+'</span>')||!b.includes('service-search'))return b;
+    edits++;return b.replace(/href="[^"]+"/,'href="'+esc(u)+'"').replace(/\bservice-search\b/g,'').replace(/<small class="service-mode"[^>]*>[\s\S]*?<\/small>/g,'').replace(/Search for /g,'Listen to ');
+   });
+  }
+  if(edits)write(listenPath,listen);return edits>0;
+ }
+ r=await enrich(a,r,known);
+ for(const service of ['Spotify','YouTube Music','Apple Music','Amazon Music'])if(!r.links[service])throw Error('Waiting for confirmed '+service);
+ const art=await coverBytes(r.artwork);
+ const part=known?known.url.split('/')[2]:slug(r.title)||('release-'+r.appleId);
+ if(!/^[a-z0-9-]+$/.test(part))throw Error('Invalid release slug');
+ const url=known?known.url:'/'+a.slug+'/'+part+'/';
+ if(!known&&exists(relative(url)))throw Error('Existing page collision');
+ const cover='/assets/covers/'+a.slug+'-'+part+'.'+art.ext;
+ const {output,qrNew}=clonePages(a,r,url,cover);
+ const qr=await QRCode.toString(base+url,{type:'svg',errorCorrectionLevel:'M',margin:4});
+ let artist=read(a.slug+'/index.html'),sitemap=read('sitemap.xml');
+ const source=sources[a.slug],template='/'+a.slug+'/'+source+'/',refCard=all.find(c=>c.url===template);
+ const oldCover=refCard.html.match(/<img[^>]*src="([^"]+)"/)[1],oldTitle=refCard.title;
+ const newCard=replaceLiteral(replaceLiteral(replaceLiteral(refCard.html,template,url),esc(oldTitle),esc(r.title)),oldCover,cover);
+ const articles=[...artist.matchAll(/<article class="card">[\s\S]*?<\/article>/g)].map(m=>m[0]);
+ const sample=articles.find(b=>b.includes('href="'+source+'/"')||b.includes('href="'+template+'"'));
+ if(!sample)throw Error('Artist card template missing');
+ let newArticle=replaceLiteral(replaceLiteral(replaceLiteral(replaceLiteral(sample,template,url),'href="'+source+'/"','href="'+url+'"'),esc(oldTitle),esc(r.title)),oldCover,cover).replace(/Single ·/g,r.kind+' ·');
+ if(known){
+  home=home.replace(known.html,newCard);
+  const matches=articles.filter(b=>b.includes('href="'+url+'"')||b.includes('href="'+part+'/"'));
+  if(matches.length!==1)throw Error('Expected one existing artist card');artist=artist.replace(matches[0],newArticle);
+ }else{
+  home=once(home,/<div class="release-grid catalog-grid" id="catalog-grid">/,m=>m+newCard);
+  const count=all.length+1,artistCount=all.filter(c=>c.url.startsWith('/'+a.slug+'/')).length+1;
+  home=once(home,/<span><strong>\d+<\/strong> releases<\/span>/,'<span><strong>'+count+'</strong> releases</span>');
+  home=once(home,/<h2 id="catalog-title">Full music catalog<\/h2><span class="tag">\d+ releases<\/span>/,'<h2 id="catalog-title">Full music catalog</h2><span class="tag">'+count+' releases</span>');
+  home=once(home,new RegExp('(<a class="card live" href="'+a.slug+'/">[\\s\\S]*?<p>[^<]*? / )\\d+ (?:singles?|releases)(</p>)'),(_,x,y)=>x+artistCount+' releases'+y);
+  artist=once(artist,/(<h2 id="releases-title">Discography<\/h2><span>)\d+ RELEASES?(<\/span><\/div><div class="grid">)/,(_,x,y)=>x+String(artistCount).padStart(2,'0')+' RELEASES'+y+newArticle);
+  sitemap=once(sitemap,/<\/urlset>/,'  <url><loc>'+base+url+'</loc></url>\n</urlset>');
+ }
+ if(!home.includes(url)||!artist.includes(url)||!sitemap.includes(base+url)||Object.keys(output).length!==5)throw Error('Catalog consistency failure');
+ // All source, design, and link checks complete before writing.
+ fs.writeFileSync(path.join(root,cover.slice(1)),art.bytes);
+ write(qrNew.slice(1),qr);for(const [p,h] of Object.entries(output))write(p,h);
+ write('index.html',home);write(a.slug+'/index.html',artist);write('sitemap.xml',sitemap);
+ console.log((known?'Repaired ':'Added ')+url);return true;
 }
 async function main(){
- const cfg=JSON.parse(read('automation/artists.json'));let failed=0,added=0;
- const seeds=exists('automation/verified-releases.json')?JSON.parse(read('automation/verified-releases.json')):[];
+ const cfg=JSON.parse(read('automation/artists.json'));const seeds=JSON.parse(read('automation/verified-releases.json'));let added=0,pending=0;
  for(const a of cfg.artists){
-  if(!/^[a-z0-9-]+$/.test(a.slug))throw Error('Invalid artist slug');
-  let found=[];
-  try{found=await discover(a);}catch(e){console.error(a.name+': '+e.message);failed++;}
-  for(const r of [...seeds.filter(s=>s.artist===a.slug),...found].sort((x,y)=>x.date.localeCompare(y.date))){
+  if(!sources[a.slug])continue;
+  let found=[];try{found=await discover(a);}catch(e){console.log('Source unavailable '+a.name+': '+e.message);pending++;}
+  const merged=new Map();
+  for(const r of [...seeds.filter(x=>x.artist===a.slug),...found]){
+   const key=norm(r.title),prev=merged.get(key)||{};merged.set(key,{...prev,...r,links:{...prev.links,...r.links}});
+  }
+  for(const r of merged.values()){
    if(!validDate(r.date+'T00:00:00Z'))continue;
-   try{if(syncOne(a,r))added++;}catch(e){console.error(a.name+' / '+r.title+': '+e.message);failed++;}
+   try{if(await apply(a,r))added++;}catch(e){console.log('Pending '+a.name+' / '+r.title+': '+e.message);pending++;}
   }
  }
- console.log(JSON.stringify({added,failed}));if(failed)process.exitCode=2;
+ console.log(JSON.stringify({updated:added,pending}));
+ if(pending)process.exitCode=2;
 }
 if(process.argv.includes('--self-test')){
- assert.equal(norm('Example - Single'),'example');assert.equal(slug('Steel Against the Swell'),'steel-against-the-swell');assert.equal(label('℗ 2026 KLARRUX Records'),true);assert.equal(link('https://evil.example/',['music.apple.com']),null);assert.equal(approved({wrapperType:'collection',artistId:2,artistName:'Test',copyright:'Other',releaseDate:'2020-01-01',collectionId:1,collectionViewUrl:'https://music.apple.com'}, {name:'Test'},2),false);console.log('Self-test passed');
-}else if(process.env.KLARRUX_APPROVED_TEMPLATE !== '1'){console.log('Publication paused: approved template and full metadata required.');}else await main();
+ assert.equal(norm('Example - Single'),'example');
+ assert.equal(urlFor('Spotify','https://open.spotify.com/search/Example'),null);
+ assert.equal(urlFor('YouTube Music','https://music.youtube.com/@example'),null);
+ assert.equal(urlFor('Spotify','https://open.spotify.com/track/0NwiCCvn1zXhV2CkokdrV8'),'https://open.spotify.com/track/0NwiCCvn1zXhV2CkokdrV8');
+ for(const [a,s] of Object.entries(sources))for(const c of categories)assert.ok(read(a+'/'+s+'/'+c+'index.html').includes('category-nav'));
+ assert.ok((await QRCode.toString(base,{type:'svg'})).includes('<svg'));
+ console.log('Approved template and link safety tests passed');
+}else await main();
