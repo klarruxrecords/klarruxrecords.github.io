@@ -1,0 +1,39 @@
+{
+  "artists": [
+    {
+      "slug": "adrianvoiden",
+      "name": "ADRIAN VOIDEN",
+      "genre": "Atmospheric instrumentals",
+      "seed": 6840812595,
+      "seed_title": "Moving Through the Darkness"
+    },
+    {
+      "slug": "phonkdistance",
+      "name": "PHONK DISTANCE",
+      "genre": "Phonk",
+      "seed": 6841321483,
+      "seed_title": "I Kept My Name"
+    },
+    {
+      "slug": "absentum",
+      "name": "ABSENTUM",
+      "genre": "Deep ambient",
+      "seed": 6840567746,
+      "seed_title": "Blue Hour Penthouse"
+    },
+    {
+      "slug": "devilsneedle",
+      "name": "DEVIL’S NEEDLE",
+      "genre": "Alternative rock",
+      "seed": 6827035311,
+      "seed_title": "Burning Through the Nights"
+    },
+    {
+      "slug": "neprodan",
+      "name": "NEPRODAN",
+      "genre": "Dark rap",
+      "seed": null,
+      "seed_title": "Это знак"
+    }
+  ]
+}
