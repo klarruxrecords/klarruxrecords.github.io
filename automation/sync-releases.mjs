@@ -74,4 +74,4 @@ async function main(){
 }
 if(process.argv.includes('--self-test')){
  assert.equal(norm('Example - Single'),'example');assert.equal(slug('Steel Against the Swell'),'steel-against-the-swell');assert.equal(label('℗ 2026 KLARRUX Records'),true);assert.equal(link('https://evil.example/',['music.apple.com']),null);assert.equal(approved({wrapperType:'collection',artistId:2,artistName:'Test',copyright:'Other',releaseDate:'2020-01-01',collectionId:1,collectionViewUrl:'https://music.apple.com'}, {name:'Test'},2),false);console.log('Self-test passed');
-}else await main();
+}else if(process.env.KLARRUX_APPROVED_TEMPLATE !== '1'){console.log('Publication paused: approved template and full metadata required.');}else await main();
