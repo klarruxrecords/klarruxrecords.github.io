@@ -1,0 +1,60 @@
+name: KLARRUX Auto Release Sync
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: klarrux-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Self-test
+        run: node automation/sync-releases.mjs --self-test
+      - name: Synchronize
+        id: sync
+        continue-on-error: true
+        run: node automation/sync-releases.mjs
+      - name: Save successful catalog changes
+        run: |
+          git config user.name 'klarrux-release-sync[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- index.html sitemap.xml adrianvoiden phonkdistance absentum devilsneedle neprodan
+          if ! git diff --cached --quiet; then
+            git commit -m 'Automatically synchronize music catalog'
+            git push origin HEAD:main
+          fi
+      - name: Stage website
+        run: |
+          mkdir -p /tmp/klarrux-site
+          rsync -a --exclude='.git' --exclude='.github' --exclude='automation' --exclude='README.md' ./ /tmp/klarrux-site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: /tmp/klarrux-site
+      - name: Report partial source failure
+        if: steps.sync.outcome == 'failure'
+        run: echo '::warning::One or more music sources or releases require attention. See synchronization logs.'
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
