@@ -138,7 +138,11 @@ function clonePages(a,r,url,cover){
    h=h.replace(/OFFICIAL RELEASE \/ SINGLE/i,'OFFICIAL RELEASE / '+r.kind.toUpperCase());
   }
   if(cat==='listen/')h=tuneLinks(h,a,r);
-  if(cat==='buy/')h=h.replace(/<a class="link-pending"[^>]*>[\s\S]*?<strong>iTunes<\/strong>[\s\S]*?<\/a>/g,'<a class="link-pending" href="'+esc(r.links['Apple Music']+(r.links['Apple Music'].includes('?')?'&':'?')+'app=itunes')+'" target="_blank" rel="noopener noreferrer"><strong>iTunes</strong><small>View purchase option ↗</small></a>');
+  if(cat==='buy/'){
+   const apple=r.links['Apple Music'];
+   const replacement=apple?'<a class="link-pending" href="'+esc(apple+(apple.includes('?')?'&':'?')+'app=itunes')+'" target="_blank" rel="noopener noreferrer"><strong>iTunes</strong><small>View purchase option ↗</small></a>':'<div class="link-pending"><strong>iTunes</strong><small>Link pending</small></div>';
+   h=h.replace(/<a class="link-pending"[^>]*href="https:\/\/music\.apple\.com[^"]*"[^>]*>[\s\S]*?<strong>iTunes<\/strong>[\s\S]*?<\/a>/g,replacement);
+  }
   if(h.includes(template)||h.includes(oldCover)||h.includes('auto-release-placeholder'))throw Error('Stale template data');
   output[relative(url+cat)]=h;
  }
@@ -150,18 +154,18 @@ async function apply(a,r){
  const existing=known&&exists(relative(known.url))?read(relative(known.url)):'';
  const broken=known&&(!existing.includes('class="release-page"')||known.html.includes('auto-release-placeholder')||categories.some(c=>!exists(relative(known.url+c))));
  if(known&&!broken){
-  const listenPath=relative(known.url+'listen/');let listen=read(listenPath);const h=await hyperfollow(a,r);let edits=0;
+  const listenPath=relative(known.url+'listen/');let listen=read(listenPath);const h=await enrich(a,r,known);let edits=0;
   for(const [service,u] of Object.entries(h.links)){
    if(!urlFor(service,u))continue;
-   listen=listen.replace(/<a class="platform[^"]*"[^>]*>[\s\S]*?<\/a>/g,b=>{
-    if(!b.includes('<span>'+service+'</span>')||!b.includes('service-search'))return b;
-    edits++;return b.replace(/href="[^"]+"/,'href="'+esc(u)+'"').replace(/\bservice-search\b/g,'').replace(/<small class="service-mode"[^>]*>[\s\S]*?<\/small>/g,'').replace(/Search for /g,'Listen to ');
+   listen=listen.replace(/<(a|div) class="platform[^"]*"[^>]*>[\s\S]*?<\/\1>/g,b=>{
+    if(!b.includes('<span>'+service+'</span>')||(!b.includes('service-search')&&!b.includes('aria-disabled')))return b;
+    edits++;if(b.startsWith('<div'))b=b.replace(/^<div\b[^>]*>/,'<a class="platform" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">').replace(/<\/div>$/,'</a>');return b.replace(/href="[^"]+"/,'href="'+esc(u)+'"').replace(/\bservice-search\b/g,'').replace(/<small class="service-mode"[^>]*>[\s\S]*?<\/small>/g,'').replace(/Search for /g,'Listen to ');
    });
   }
   if(edits)write(listenPath,listen);return edits>0;
  }
  r=await enrich(a,r,known);
- for(const service of ['Spotify','YouTube Music','Apple Music','Amazon Music'])if(!r.links[service])throw Error('Waiting for confirmed '+service);
+ if(!known){for(const service of ['Spotify','YouTube Music','Apple Music','Amazon Music'])if(!r.links[service])throw Error('Waiting for confirmed '+service);}else if(!Object.keys(r.links).length)throw Error('No confirmed release link');
  const art=await coverBytes(r.artwork);
  const part=known?known.url.split('/')[2]:slug(r.title)||('release-'+r.appleId);
  if(!/^[a-z0-9-]+$/.test(part))throw Error('Invalid release slug');
@@ -203,6 +207,14 @@ async function main(){
  for(const a of cfg.artists){
   if(!sources[a.slug])continue;
   let found=[];try{found=await discover(a);}catch(e){console.log('Source unavailable '+a.name+': '+e.message);pending++;}
+  const listed=cards(read('index.html')).filter(x=>x.url.startsWith('/'+a.slug+'/')&&x.html.includes('auto-release-placeholder'));
+  for(const item of listed){
+   if(found.some(r=>same(r.title,item.title)&&r.artwork))continue;
+   try{
+    const matches=(await itunes('search',{term:a.name+' '+item.title,entity:'album',limit:'50'})).filter(r=>r.wrapperType==='collection'&&same(r.artistName,a.name)&&same(r.collectionName,item.title)&&label(r.copyright)&&validDate(r.releaseDate)&&r.artworkUrl100);
+    if(matches.length===1){const r=matches[0];found.push({artist:a.slug,title:item.title,date:r.releaseDate.slice(0,10),kind:r.trackCount===1?'Single':'Album',appleId:r.collectionId,artwork:r.artworkUrl100,links:{'Apple Music':r.collectionViewUrl}});}
+   }catch(e){console.log('Exact title lookup failed '+item.title+': '+e.message);}
+  }
   const merged=new Map();
   for(const r of [...seeds.filter(x=>x.artist===a.slug),...found]){
    const key=norm(r.title),prev=merged.get(key)||{};merged.set(key,{...prev,...r,links:{...prev.links,...r.links}});
