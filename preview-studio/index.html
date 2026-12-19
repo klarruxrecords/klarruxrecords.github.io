@@ -1,0 +1,81 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; media-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<title>KLARRUX · Редактор превью</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:6vh 5vw;max-width:1000px;color:#edf2f4;background:#0c1016;font:16px/1.6 system-ui}small{color:#9be6bf;letter-spacing:3px}h1{font-size:clamp(30px,5vw,50px);line-height:1.1;margin:20px 0}p,li{color:#b9c5d2}section{background:#141b24;padding:clamp(14px,3vw,32px);border:1px solid #303b48;border-radius:20px;margin:24px 0}button,select,input,a{font:inherit;color:inherit}button,a{cursor:pointer;color:#a8f2cc}button,input,select{background:#0c131d;border:1px solid #405061;border-radius:10px;padding:10px;max-width:100%}select,input[type=file],audio{width:100%;margin:7px 0 18px}input[type=number]{width:100%}canvas{width:100%;height:145px;touch-action:none;cursor:ew-resize;background:#0c131d;border-radius:10px}label{display:block}div{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}div label{flex:1;min-width:100px}b,output{color:#aff1c9}#save{background:#aff1c9;color:#112119;font-weight:650}button:disabled{opacity:.42;cursor:default}code{overflow-wrap:anywhere}fieldset{border:none;padding:0;min-width:0;margin:0}
+</style>
+<small>KLARRUX RECORDS / STUDIO</small><h1>Редактор превью</h1>
+<p>Выбери отрывок, который хочется дослушать. Обработка идёт в браузере. Полная запись остаётся на устройстве.</p>
+<section><label>Релиз<select id="release"><option value="">Выбери трек</option></select></label>
+<label>Аудиофайл с компьютера<input id="file" type="file" accept="audio/*,.wav,.flac,.mp3"></label>
+<output id="status" aria-live="polite"></output>
+<fieldset disabled id="edit">
+<canvas width="1500" height="240" id="wave" aria-label="Выделенный фрагмент"></canvas>
+<p>Перетаскивай ближайшую границу на волне или введи время в секундах.</p>
+<div><label>Начало, с<input id="start" type="number" step=".1" min="0" value="0"></label><label>Конец, с<input id="end" type="number" step=".1" min="0" value="20"></label><label>Длина, с<input id="length" type="number" step=".1" min=".1" value="20"></label></div>
+<div><button>10 с</button><button>15 с</button><button>20 с</button><button>30 с</button></div>
+<label><input id="fade" type="checkbox" checked> Плавное затухание в конце (0,35 с)</label>
+<div><button id="render">▶ Проверить отрывок</button><button id="save" disabled>Скачать превью WAV</button></div>
+<audio id="audio" controls preload="none"></audio><output id="info"></output></fieldset></section>
+<h2>Публикация</h2><ol><li>Проверь исполнителя и название. Прослушай отрывок и скачай WAV. Имя файла оставь без изменений.</li><li>Открой <a target="_blank" rel="noopener" href="https://github.com/klarruxrecords/klarruxrecords.github.io/upload/main/assets">загрузку GitHub в папку assets ↗</a>. Загрузи только полученный файл <code id="filename">preview-…wav</code>. Никогда не загружай мастер в публичный репозиторий.</li><li>Нажми Commit changes. После успешной сборки проверь <a id="page" href="/" target="_blank" rel="noopener">страницу релиза ↗</a>. Для замены загрузи новое превью с тем же именем. Чтобы скрыть плеер, выбери релиз, скачай файл отключения и загрузи его в ту же папку assets. Чтобы вернуть плеер, удали файл .off из GitHub. Для STEEP TURN после удаления WAV снова действует исходное 30-секундное превью.</li></ol>
+<p>Сохранение на компьютере ничего не публикует. Для изменения сайта нужны права на репозиторий. Опубликованные отрывки доступны для скачивания и могут сохраниться в истории GitHub.</p>
+<button id="disable">Скачать файл отключения .off</button><script>
+const $=id=>document.getElementById(id),wave=$('wave'),g=wave.getContext('2d'),audio=$('audio');
+let src,peaks,url,name,serial=0;
+fetch('/').then(r=>r.text()).then(s=>{
+ const doc=new DOMParser().parseFromString(s,'text/html');
+ for(const a of doc.querySelectorAll('a.catalog-card'))$('release').add(new Option(a.querySelector('small').textContent+' — '+a.querySelector('strong').textContent,a.pathname));
+ if($('release').length<2)throw Error();
+}).catch(()=>$('status').textContent='Не удалось загрузить каталог. Обнови страницу.');
+$('disable').onclick=()=>{if(!name){$('status').textContent='Сначала выбери релиз.';return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['disabled']));a.download=name.replace('.wav','.off');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+function reset(){audio.pause();audio.removeAttribute('src');audio.load();if(url)URL.revokeObjectURL(url);url=null;$('save').disabled=true;$('info').textContent=''}
+$('release').onchange=()=>{
+ reset();const path=$('release').value;
+ name=path?'preview-'+path.slice(1,-1).replace('/','--')+'.wav':'';
+ $('filename').textContent=name||'preview-…wav';$('page').href=path||'/';
+};
+function draw(){
+ g.clearRect(0,0,1500,240);let x=1500*+$('start').value/src.duration,y=1500*+$('end').value/src.duration;
+ g.fillStyle='#193c36';g.fillRect(x,0,y-x,240);
+ peaks.forEach((v,i)=>{g.fillStyle=i*3>=x&&i*3<y?'#aff1c9':'#445568';g.fillRect(i*3,119-v,2,v*2+2)});
+ for(const t of [x,y]){g.fillStyle='#fff';g.fillRect(t-2,0,4,240)}
+}
+function change(which){
+ reset();let a=+$('start').value,b=+$('end').value,d=Math.floor(src.duration*10)/10;
+ a=Math.max(0,Math.min(d-.1,a));if(which==='length')b=a+Math.max(.1,+$('length').value);
+ if(which==='start'&&a>=b)a=Math.max(0,b-.1);
+ b=Math.min(d,Math.max(a+.1,b));$('start').value=a.toFixed(1);$('end').value=b.toFixed(1);$('length').value=(b-a).toFixed(1);draw();
+}
+for(const id of ['start','end','length'])$(id).onchange=()=>change(id);
+$('fade').onchange=reset;
+document.querySelectorAll('fieldset div:first-of-type + div button').forEach(b=>b.onclick=()=>{$('length').value=parseInt(b.textContent);change('length')});
+let handle;
+function pointer(e){if(!handle)return;const rect=wave.getBoundingClientRect();$(handle).value=((e.clientX-rect.left)/rect.width*src.duration).toFixed(1);change(handle)}
+wave.onpointerdown=e=>{if(!src)return;wave.setPointerCapture(e.pointerId);handle=e.offsetX/wave.clientWidth*src.duration<(+$('start').value + +$('end').value)/2?'start':'end';pointer(e)};
+wave.onpointermove=pointer;wave.onlostpointercapture=()=>handle=null;
+$('file').onchange=async()=>{
+ const token=++serial;reset();src=null;$('edit').disabled=true;g.clearRect(0,0,1500,240);
+ const file=$('file').files[0];if(!file)return;
+ $('status').textContent='Читаю аудиофайл…';
+ try{
+ const buffer=await new OfflineAudioContext(2,1,44100).decodeAudioData(await file.arrayBuffer());
+ if(token!==serial)return;if(buffer.duration<.2)throw Error();src=buffer;
+ const samples=src.getChannelData(0);peaks=Array.from({length:500},(_,i)=>{let v=0;for(let k=Math.floor(i*samples.length/500);k<(i+1)*samples.length/500;k+=4)v=Math.max(v,Math.abs(samples[k]));return Math.min(115,v*115)});
+ $('status').textContent='Длительность записи '+src.duration.toFixed(1)+' с';$('edit').disabled=false;$('start').value=0;$('end').value=20;change('end');
+ }catch{if(token===serial)$('status').textContent='Не удалось прочитать файл. Попробуй WAV или MP3.'}
+};
+$('render').onclick=()=>{
+ reset();const rate=44100,a=Math.round(+$('start').value*rate),b=Math.round(+$('end').value*rate),n=b-a,ch=Math.min(2,src.numberOfChannels),size=n*2*ch;
+ const warn=s=>$('info').textContent=s;
+ if(!name)return warn('Выбери релиз.');
+ if(n<=0||a<0||b>src.length||n>=src.length)return warn('Выбери часть записи, а не весь трек.');
+ if(size+44>24000000)return warn('Сократи отрывок до 24 МБ для загрузки через браузер.');
+ const v=new DataView(new ArrayBuffer(size+44)),str=(i,s)=>[...s].forEach((c,k)=>v.setUint8(i+k,c.charCodeAt(0))),u=(i,x)=>v.setUint32(i,x,true),w=(i,x)=>v.setUint16(i,x,true);
+ str(0,'RIFF');u(4,36+size);str(8,'WAVEfmt ');u(16,16);w(20,1);w(22,ch);u(24,rate);u(28,rate*ch*2);w(32,ch*2);w(34,16);str(36,'data');u(40,size);
+ const fade=$('fade').checked?Math.min(n/3,rate*.35):128;
+ for(let c=0;c<ch;c++){const samples=src.getChannelData(c);for(let i=0;i<n;i++){
+ const x=samples[a+i]*Math.min(1,i/128,(n-1-i)/fade);v.setInt16(44+2*(i*ch+c),Math.round(32767*Math.max(-1,Math.min(1,x))),true)}}
+ url=URL.createObjectURL(new Blob([v.buffer],{type:'audio/wav'}));audio.src=url;audio.play().catch(()=>{});$('save').disabled=false;warn(name+' · '+(n/rate).toFixed(1)+' с · '+(size/1e6).toFixed(2)+' МБ');
+};
+$('save').onclick=()=>{if(!url)return;const a=document.createElement('a');a.href=url;a.download=name;a.click()};
+</script></html>
