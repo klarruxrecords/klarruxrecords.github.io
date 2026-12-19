@@ -1,0 +1,69 @@
+(async()=>{
+ const list=await fetch('/assets/preview-index.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>null);
+ if(!list)return;
+ const style=document.createElement('style');
+ style.textContent=`
+ .kr-play,.kr-box button,.kr-box a.kr-link{font:600 14px/1.3 system-ui;letter-spacing:0;text-transform:none;display:inline-flex;justify-content:center;align-items:center;padding:12px 17px;border-radius:30px;border:1px solid #ffffff38;cursor:pointer;text-decoration:none;background:#232933;color:white;min-height:44px;box-sizing:border-box}
+ .kr-box{font:15px/1.5 system-ui;color:#f6f7fb;background:linear-gradient(130deg,#1a222c,#0e1218);border:1px solid #ffffff25;padding:clamp(15px,3vw,26px);border-radius:19px;margin:20px 0;text-align:left;box-sizing:border-box;min-width:0}
+ .kr-box .kr-toggle,.kr-play{background:#b4f4d1;color:#0c221b}
+ .kr-row{display:flex;align-items:center;gap:12px;margin:13px 0;flex-wrap:wrap}
+ .kr-row input{accent-color:#aff0ce;min-width:62px;flex:1;cursor:pointer}
+ .kr-row output{font:13px monospace;color:#c3cad5}
+ .kr-box strong{font:650 18px system-ui;color:#fff;display:block}
+ .kr-box small{font:600 11px system-ui;color:#b4f4d1;letter-spacing:2px}
+ .kr-box .kr-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+ .kr-box.kr-end .kr-links a.kr-link,.kr-box a.kr-link:hover{background:#b4f4d1;color:#0c221b}
+ .kr-box .kr-prompt{font:600 15px system-ui;color:#e2e7ed}
+ .kr-box.kr-end .kr-prompt{color:#b4f4d1}
+ .kr-play{margin:8px 14px 16px;align-self:flex-start}
+ dialog.kr-dialog{width:min(560px,94vw);border:none;padding:0;background:transparent;margin:auto;max-height:92dvh}
+ dialog.kr-dialog::backdrop{background:#03060bd9}
+ .kr-box .kr-close{float:right;padding:8px 14px}
+ .kr-box button:focus-visible,.kr-play:focus-visible,.kr-box a:focus-visible{outline:3px solid white;outline-offset:3px}
+ @media(max-width:500px){.kr-row input{order:3;flex-basis:100%}.kr-row output{margin-left:auto}}
+ `;document.head.append(style);
+ let current;
+ function player(item,modal){
+  const box=document.createElement('section');box.className='kr-box';
+  box.innerHTML='<small>TRACK PREVIEW</small><strong></strong><div class="kr-row"><button type="button" class="kr-toggle">▶ Preview</button><input type="range" min="0" max="1" step="0.01" value="0" aria-label="Preview position"><output></output></div><div class="kr-prompt" aria-live="polite">Listen to the full track</div><div class="kr-links"></div>';
+  box.querySelector('strong').textContent=item.artist+' · '+item.title;
+  const audio=new Audio(),toggle=box.querySelector('.kr-toggle'),seek=box.querySelector('input'),time=box.querySelector('output'),prompt=box.querySelector('.kr-prompt');
+  const fmt=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
+  audio.preload='none';audio.src=item.src;
+  time.textContent='0:00 / '+fmt(Math.ceil(item.seconds));
+  for(const [name,url] of Object.entries(item.links)){
+   const a=document.createElement('a');a.className='kr-link';a.href=url;a.textContent=name+' ↗';a.target='_blank';a.rel='noopener noreferrer';a.onclick=()=>audio.pause();box.querySelector('.kr-links').append(a);
+  }
+  function play(){
+   if(current&&current!==audio)current.pause();current=audio;
+   audio.play().catch(e=>{if(e.name!=='AbortError')prompt.textContent='Preview unavailable. Listen on your preferred service.'});
+  }
+  toggle.onclick=()=>audio.paused?play():audio.pause();
+  audio.onplay=()=>{toggle.textContent='Ⅱ Pause';box.classList.remove('kr-end');prompt.textContent='Listen to the full track'};
+  audio.onpause=()=>toggle.textContent='▶ Play';
+  audio.ontimeupdate=()=>{if(audio.duration){seek.value=audio.currentTime/audio.duration;time.textContent=fmt(audio.currentTime)+' / '+fmt(Math.ceil(audio.duration))}};
+  seek.oninput=()=>{if(audio.duration)audio.currentTime=Number(seek.value)*audio.duration};
+  audio.onended=()=>{box.classList.add('kr-end');prompt.textContent='Want to hear the rest? Play the full track';toggle.textContent='↻ Replay'};
+  if(modal){
+   const close=document.createElement('button');close.textContent='×';close.className='kr-close';close.setAttribute('aria-label','Close preview');close.onclick=()=>modal.close();box.prepend(close);
+   modal.onclose=()=>{audio.pause();modal.remove()};modal.append(box);document.body.append(modal);modal.showModal();play();
+  }
+  return box;
+ }
+ const path=location.pathname.replace(/index\.html$/,'').replace(/listen\/$/,'');
+ const item=list[path],anchor=document.querySelector('.release-overview,.destination-content .intro');
+ if(item&&anchor)anchor.after(player(item));
+ for(const card of document.querySelectorAll('a.catalog-card,article.card')){
+  const link=card.matches('a')?card:card.querySelector('a[href]');if(!link)continue;
+  const info=list[link.pathname];if(!info)continue;
+  const btn=document.createElement('button');btn.type='button';btn.className='kr-play';btn.textContent='▶ Preview · '+Math.ceil(info.seconds)+'s';
+  btn.setAttribute('aria-label','Preview '+info.title);
+  btn.onclick=e=>{e.preventDefault();e.stopPropagation();player(info,document.createElement('dialog'))};
+  if(card.matches('a')){
+   const wrap=document.createElement('div');wrap.style.cssText='display:flex;flex-direction:column;min-width:0';
+   card.before(wrap);wrap.append(card,btn);wrap.style.display=card.hidden?'none':'flex';
+   new MutationObserver(()=>{wrap.style.display=card.hidden?'none':'flex'}).observe(card,{attributes:true,attributeFilter:['hidden']});
+  }else (card.querySelector('.card-body')||card).append(btn);
+ }
+ addEventListener('pagehide',()=>current?.pause());
+})();
