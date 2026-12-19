@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; media-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; media-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; object-src 'none'; base-uri 'none'">
 <title>KLARRUX · Редактор превью</title>
 <style>
 *{box-sizing:border-box}body{margin:0 auto;padding:6vh 5vw;max-width:1000px;color:#edf2f4;background:#0c1016;font:16px/1.6 system-ui}small{color:#9be6bf;letter-spacing:3px}h1{font-size:clamp(30px,5vw,50px);line-height:1.1;margin:20px 0}p,li{color:#b9c5d2}section{background:#141b24;padding:clamp(14px,3vw,32px);border:1px solid #303b48;border-radius:20px;margin:24px 0}button,select,input,a{font:inherit;color:inherit}button,a{cursor:pointer;color:#a8f2cc}button,input,select{background:#0c131d;border:1px solid #405061;border-radius:10px;padding:10px;max-width:100%}select,input[type=file],audio{width:100%;margin:7px 0 18px}input[type=number]{width:100%}canvas{width:100%;height:145px;touch-action:none;cursor:ew-resize;background:#0c131d;border-radius:10px}label{display:block}div{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}div label{flex:1;min-width:100px}b,output{color:#aff1c9}#save{background:#aff1c9;color:#112119;font-weight:650}button:disabled{opacity:.42;cursor:default}code{overflow-wrap:anywhere}fieldset{border:none;padding:0;min-width:0;margin:0}
@@ -15,11 +15,17 @@
 <div><label>Начало, с<input id="start" type="number" step=".1" min="0" value="0"></label><label>Конец, с<input id="end" type="number" step=".1" min="0" value="20"></label><label>Длина, с<input id="length" type="number" step=".1" min=".1" value="20"></label></div>
 <div><button>10 с</button><button>15 с</button><button>20 с</button><button>30 с</button></div>
 <label><input id="fade" type="checkbox" checked> Плавное затухание в конце (0,35 с)</label>
-<div><button id="render">▶ Проверить отрывок</button><button id="save" disabled>Скачать превью WAV</button></div>
+<div><button id="render">▶ Проверить отрывок</button><button id="save" disabled>Сохранить копию WAV</button></div>
 <audio id="audio" controls preload="none"></audio><output id="info"></output></fieldset></section>
-<h2>Публикация</h2><ol><li>Проверь исполнителя и название. Прослушай отрывок и скачай WAV. Имя файла оставь без изменений.</li><li>Открой <a target="_blank" rel="noopener" href="https://github.com/klarruxrecords/klarruxrecords.github.io/upload/main/assets">загрузку GitHub в папку assets ↗</a>. Загрузи только полученный файл <code id="filename">preview-…wav</code>. Никогда не загружай мастер в публичный репозиторий.</li><li>Нажми Commit changes. После успешной сборки проверь <a id="page" href="/" target="_blank" rel="noopener">страницу релиза ↗</a>. Для замены загрузи новое превью с тем же именем. Чтобы скрыть плеер, выбери релиз, скачай файл отключения и загрузи его в ту же папку assets. Чтобы вернуть плеер, удали файл .off из GitHub. Для STEEP TURN после удаления WAV снова действует исходное 30-секундное превью.</li></ol>
-<p>Сохранение на компьютере ничего не публикует. Для изменения сайта нужны права на репозиторий. Опубликованные отрывки доступны для скачивания и могут сохраниться в истории GitHub.</p>
-<button id="disable">Скачать файл отключения .off</button><script>
+<section><h2>Публикация на сайте</h2>
+<p>Проверь отрывок выше. Нажми «Опубликовать», и редактор сам отправит только выбранный фрагмент. При замене старая версия останется в публичной истории GitHub.</p>
+<details open><summary>Доступ владельца</summary>
+<p>Используй <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">временный fine-grained token</a> только для klarruxrecords/klarruxrecords.github.io с разрешением Contents — Read and write. Не отправляй ключ в чат. Редактор держит его только на этой вкладке до отключения или перезагрузки.</p>
+<input type="password" id="key" autocomplete="off" placeholder="Ключ GitHub" aria-label="Ключ GitHub"><button id="forget">Отключить</button></details>
+<div><button id="publish" disabled style="background:#aff1c9;color:#112119;font-weight:bold">Опубликовать</button><button id="hide">Скрыть превью</button><button id="show">Вернуть превью</button></div>
+<output id="result" aria-live="polite"></output><p><a id="page" href="/" target="_blank" rel="noopener">Открыть страницу релиза ↗</a></p><small id="filename"></small>
+<p>Скрытие убирает плеер со страницы. Ранее опубликованный аудиофайл остаётся доступным по прямой ссылке.</p></section>
+<script>
 const $=id=>document.getElementById(id),wave=$('wave'),g=wave.getContext('2d'),audio=$('audio');
 let src,peaks,url,name,serial=0;
 fetch('/').then(r=>r.text()).then(s=>{
@@ -27,8 +33,46 @@ fetch('/').then(r=>r.text()).then(s=>{
  for(const a of doc.querySelectorAll('a.catalog-card'))$('release').add(new Option(a.querySelector('small').textContent+' — '+a.querySelector('strong').textContent,a.pathname));
  if($('release').length<2)throw Error();
 }).catch(()=>$('status').textContent='Не удалось загрузить каталог. Обнови страницу.');
-$('disable').onclick=()=>{if(!name){$('status').textContent='Сначала выбери релиз.';return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['disabled']));a.download=name.replace('.wav','.off');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
-function reset(){audio.pause();audio.removeAttribute('src');audio.load();if(url)URL.revokeObjectURL(url);url=null;$('save').disabled=true;$('info').textContent=''}
+let clip=null,busy=false;
+$('forget').onclick=()=>{$('key').value='';$('result').textContent='Ключ удалён из редактора.'};
+window.addEventListener('pagehide',()=>{$('key').value=''});
+async function send(mode){
+ if(busy)return;
+ const say=t=>$('result').textContent=t,token=$('key').value.trim(),path=$('release').value;
+ if(!name||!/^preview-[a-z0-9-]+--[a-z0-9-]+\.wav$/.test(name))return say('Выбери релиз.');
+ if(!token.startsWith('github_pat_'))return say('Нужен временный ключ fine-grained GitHub.');
+ const publishing=mode==='publish',blob=clip;
+ if(publishing&&!blob)return say('Сначала проверь отрывок.');
+ const file=publishing?name:name.replace(/\.wav$/,'.off');
+ const api='https://api.github.com/repos/klarruxrecords/klarruxrecords.github.io/contents/assets/';
+ const req=async(f,body,method='PUT')=>{
+ const r=await fetch(api+f+(body?'':'?ref=main'),{method:body?method:'GET',cache:'no-store',redirect:'error',credentials:'omit',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+ if(!body&&r.status===404)return null;
+ if(!r.ok)throw Error(({401:'Проверь срок действия ключа.',403:'Нет доступа на запись. Проверь разрешение Contents.',404:'Репозиторий недоступен для этого ключа.',409:'Версия изменилась. Проверь релиз и повтори.',422:'GitHub отклонил изменение. Проверь доступ к основной ветке.'})[r.status]||'Ошибка GitHub '+r.status);
+ return r.json()};
+ const controls=['release','file','edit','publish','hide','show','forget','key'].map($);
+ const prev=controls.map(c=>c.disabled);busy=true;controls.forEach(c=>c.disabled=true);
+ try{
+ say('Проверяю текущую версию…');
+ const existing=await req(file);
+ if(mode==='show'&&!existing)return say('Блокировки нет. Для появления плеера нужен опубликованный отрывок.');
+ if(mode==='hide'&&existing)return say('Плеер уже скрыт.');
+ const hidden=publishing&&await req(file.replace(/\.wav$/,'.off'));
+ const body={branch:'main',message:mode+' preview '+path,sha:existing?.sha};
+ if(mode!=='show'){
+ body.content='ZGlzYWJsZWQ=';
+ if(publishing){
+ say('Отправляю отрывок…');
+ body.content=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=()=>reject(Error('Ошибка чтения отрывка'));reader.readAsDataURL(blob)});
+ }}
+ const result=await req(file,body,mode==='show'?'DELETE':'PUT');
+ say(hidden?'Отрывок сохранён. Для показа нажми «Вернуть превью».':'Изменения сохранены. Сайт обновится после сборки.');
+ const a=document.createElement('a');a.href='https://github.com/klarruxrecords/klarruxrecords.github.io/actions?query=branch%3Amain';a.target='_blank';a.rel='noopener';a.textContent=' Статус сборки ↗';$('result').append(a);
+ }catch(e){say(e instanceof TypeError?'Не удалось связаться с GitHub. Проверь соединение.':e.message)}
+ finally{controls.forEach((c,i)=>c.disabled=prev[i]);busy=false}
+}
+for(const id of ['publish','hide','show'])$(id).onclick=()=>send(id);
+function reset(){clip=null;$('publish').disabled=true;$('result').textContent='';audio.pause();audio.removeAttribute('src');audio.load();if(url)URL.revokeObjectURL(url);url=null;$('save').disabled=true;$('info').textContent=''}
 $('release').onchange=()=>{
  reset();const path=$('release').value;
  name=path?'preview-'+path.slice(1,-1).replace('/','--')+'.wav':'';
@@ -75,7 +119,7 @@ $('render').onclick=()=>{
  const fade=$('fade').checked?Math.min(n/3,rate*.35):128;
  for(let c=0;c<ch;c++){const samples=src.getChannelData(c);for(let i=0;i<n;i++){
  const x=samples[a+i]*Math.min(1,i/128,(n-1-i)/fade);v.setInt16(44+2*(i*ch+c),Math.round(32767*Math.max(-1,Math.min(1,x))),true)}}
- url=URL.createObjectURL(new Blob([v.buffer],{type:'audio/wav'}));audio.src=url;audio.play().catch(()=>{});$('save').disabled=false;warn(name+' · '+(n/rate).toFixed(1)+' с · '+(size/1e6).toFixed(2)+' МБ');
+ clip=new Blob([v.buffer],{type:'audio/wav'});url=URL.createObjectURL(clip);$('publish').disabled=false;audio.src=url;audio.play().catch(()=>{});$('save').disabled=false;warn(name+' · '+(n/rate).toFixed(1)+' с · '+(size/1e6).toFixed(2)+' МБ');
 };
 $('save').onclick=()=>{if(!url)return;const a=document.createElement('a');a.href=url;a.download=name;a.click()};
 </script></html>
