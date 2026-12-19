@@ -210,6 +210,41 @@ function canPublish(r){
  return core.every(s=>urlFor(s,r.links[s])) ||
    !!(r.appleId && apple && new URL(apple).pathname.replace(/\/$/,'').endsWith('/'+r.appleId));
 }
+// Only named, pre-cut release clips are eligible. No master URL is used.
+function buildPreviews(){
+ const catalog={},artists=JSON.parse(read('automation/artists.json')).artists;
+ const inject=p=>{
+  const html=read(p);
+  if(!html.includes('src="/assets/preview.js"'))write(p,html.replace('</body>','<script defer src="/assets/preview.js"></script></body>'));
+ };
+ inject('index.html');
+ for(const {url,title} of cards(read('index.html'))){
+  const [,artist,track]=url.split('/');
+  if(!/^[a-z0-9-]+$/.test(artist)||!/^[a-z0-9-]+$/.test(track))continue;
+  const key='preview-'+artist+'--'+track, wav='assets/'+key+'.wav', encoded='automation/'+key+'.mp3.b64';
+  const enabled=!exists('assets/'+key+'.off');
+  const release=relative(url),listen=relative(url+'listen/');
+  if(!exists(release)||!exists(listen))continue;
+  inject(artist+'/index.html');inject(release);inject(listen);
+  if(!enabled)continue;
+  let file,seconds;
+  if(exists(wav)){
+   const clip=fs.readFileSync(wav);
+   if(clip.length<44||clip.length>24000000||clip.toString('ascii',0,4)!=='RIFF'||clip.toString('ascii',8,16)!=='WAVEfmt '||clip.readUInt16LE(20)!==1||clip.readUInt32LE(24)!==44100||clip.readUInt16LE(34)!==16||![1,2].includes(clip.readUInt16LE(22))||clip.readUInt32LE(40)!==clip.length-44){console.warn('Invalid clip '+wav);continue}
+   seconds=(clip.length-44)/(88200*clip.readUInt16LE(22));file=wav;
+  }else if(exists(encoded)&&key==='preview-phonkdistance--steep-turn'){
+   file='assets/'+key+'.mp3';seconds=30;
+   fs.writeFileSync(file,Buffer.from(read(encoded),'base64'));
+  }else continue;
+  const map=linkMap(read(listen)),links={};
+  for(const service of core)if(map[service])links[service]=map[service];
+  if(!Object.keys(links).length||seconds<=0)continue;
+  catalog[url]={artist:artists.find(a=>a.slug===artist)?.name||artist,title,seconds,links,src:'/'+file+'?v='+Math.floor(fs.statSync(file).mtimeMs)};
+ }
+ write('assets/preview-index.json',JSON.stringify(catalog));
+ console.log('Active previews: '+Object.keys(catalog).length);
+}
+
 function reconcile(){
  const owners=new Map(), rows=[], changes=new Map();
  for(const {url,title} of cards(read('index.html'))){
@@ -252,6 +287,7 @@ function reconcile(){
  }
  assert.ok(rows.length,'Empty catalog');
  for(const [p,h] of changes)write(p,h);
+ buildPreviews();
  const report='## Catalog coverage\n\nRelease | Direct links | Missing primary services\n---|---:|---\n'+rows.join('\n')+'\n';
  console.log(report);
  if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,report);
