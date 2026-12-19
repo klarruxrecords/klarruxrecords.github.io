@@ -74,7 +74,7 @@ async function enrich(a,r,known){
  // Preserve verified release URLs already in the approved site, but never take artist or search URLs.
  Object.assign(links,linkMap(existing));
  for(const [service,u] of Object.entries(r.links||{})){const v=urlFor(service,u);if(v)links[service]=v;}
- const h=await hyperfollow(a,r);Object.assign(links,h.links);
+ const h=await hyperfollow(a,r);for(const [service,u] of Object.entries(h.links))links[service]??=u;
  let artwork=r.artwork||h.artwork;
  if(links['Amazon Music']&&!artwork){try{
   const p=await page(links['Amazon Music']);
@@ -100,7 +100,7 @@ async function coverBytes(u){
 }
 function tuneLinks(html,a,r){
  let count=0;
- const result=html.replace(/<a class="platform[^"]*"[^>]*>[\s\S]*?<\/a>/g,block=>{
+ const result=html.replace(/<a class="platform(?: [^"]*)?"[^>]*>[\s\S]*?<\/a>/g,block=>{
   const service=Object.keys(services).find(s=>block.includes('<span>'+s+'</span>'));
   if(!service)return block;
   count++;
@@ -138,6 +138,7 @@ function clonePages(a,r,url,cover){
    h=h.replace(/OFFICIAL RELEASE \/ SINGLE/i,'OFFICIAL RELEASE / '+r.kind.toUpperCase());
   }
   if(cat==='listen/')h=tuneLinks(h,a,r);
+  if(!cat)h=h.replace(/"sameAs":\[[^\]]*\]/g,'"sameAs":[]');
   if(cat==='buy/'){
    const apple=r.links['Apple Music'];
    const replacement=apple?'<a class="link-pending" href="'+esc(apple+(apple.includes('?')?'&':'?')+'app=itunes')+'" target="_blank" rel="noopener noreferrer"><strong>iTunes</strong><small>View purchase option ↗</small></a>':'<div class="link-pending"><strong>iTunes</strong><small>Link pending</small></div>';
@@ -157,7 +158,7 @@ async function apply(a,r){
   const listenPath=relative(known.url+'listen/');let listen=read(listenPath);const h=await enrich(a,r,known);let edits=0;
   for(const [service,u] of Object.entries(h.links)){
    if(!urlFor(service,u))continue;
-   listen=listen.replace(/<(a|div) class="platform[^"]*"[^>]*>[\s\S]*?<\/\1>/g,b=>{
+   listen=listen.replace(/<(a|div) class="platform(?: [^"]*)?"[^>]*>[\s\S]*?<\/\1>/g,b=>{
     if(!b.includes('<span>'+service+'</span>')||(!b.includes('service-search')&&!b.includes('aria-disabled')))return b;
     edits++;if(b.startsWith('<div'))b=b.replace(/^<div\b[^>]*>/,'<a class="platform" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">').replace(/<\/div>$/,'</a>');return b.replace(/href="[^"]+"/,'href="'+esc(u)+'"').replace(/\bservice-search\b/g,'').replace(/<small class="service-mode"[^>]*>[\s\S]*?<\/small>/g,'').replace(/Search for /g,'Listen to ');
    });
@@ -165,7 +166,8 @@ async function apply(a,r){
   if(edits)write(listenPath,listen);return edits>0;
  }
  r=await enrich(a,r,known);
- if(!known){for(const service of ['Spotify','YouTube Music','Apple Music','Amazon Music'])if(!r.links[service])throw Error('Waiting for confirmed '+service);}else if(!Object.keys(r.links).length)throw Error('No confirmed release link');
+ if(!known&&!canPublish(r))throw Error('Waiting for verified release identity');
+ if(!Object.keys(r.links).length)throw Error('No confirmed release link');
  const art=await coverBytes(r.artwork);
  const part=known?known.url.split('/')[2]:slug(r.title)||('release-'+r.appleId);
  if(!/^[a-z0-9-]+$/.test(part))throw Error('Invalid release slug');
@@ -202,7 +204,61 @@ async function apply(a,r){
  write('index.html',home);write(a.slug+'/index.html',artist);write('sitemap.xml',sitemap);
  console.log((known?'Repaired ':'Added ')+url);return true;
 }
+const core=['Spotify','YouTube Music','Apple Music','Amazon Music'];
+function canPublish(r){
+ const apple=urlFor('Apple Music',r.links['Apple Music']);
+ return core.every(s=>urlFor(s,r.links[s])) ||
+   !!(r.appleId && apple && new URL(apple).pathname.replace(/\/$/,'').endsWith('/'+r.appleId));
+}
+function reconcile(){
+ const owners=new Map(), rows=[], changes=new Map();
+ for(const {url,title} of cards(read('index.html'))){
+  const lp=relative(url+'listen/'), rp=relative(url);
+  let html=read(lp).replace(/<a class="platform" href="[^"]+"[^>]*>(?=<a class="platform")/g,'<div class="platforms">');
+  if(url==='/phonkdistance/dark-side/' && same(title,'Dark Side')){
+   html=html.replace(/<div class="platform" aria-disabled="true">((?:(?!<\/div>)[\s\S])*?<span>Amazon Music<\/span>)<small[^>]*>[^<]*<\/small>([^]*?)<\/div>/,
+    '<a class="platform amazon-platform" href="https://music.amazon.com/tracks/B0HV7GLCR2" target="_blank" rel="noopener noreferrer">$1$2</a>');
+  }
+  const links=linkMap(html), direct=Object.values(links);
+  if(!direct.length)throw Error('No direct destination '+url);
+  for(const u of direct){
+   if(owners.has(u)&&owners.get(u)!==url)throw Error('Repeated destination '+url+' and '+owners.get(u));
+   owners.set(u,url);
+  }
+  const metaHtml=read(rp).replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/g,(_,start,raw,end)=>{
+   const data=JSON.parse(raw);
+   if(!['MusicRecording','MusicAlbum'].includes(data['@type']))return _;
+   assert.ok(same(data.name,title)&&data.url===base+url,'Metadata mismatch '+url);
+   data.sameAs=direct;
+   return start+JSON.stringify(data).replace(/</g,'\\u003c')+end;
+  });
+  changes.set(lp,html);changes.set(rp,metaHtml);
+  const sp=relative(url+'support/');
+  const bp=relative(url+'buy/');
+  let buyHtml=read(bp);
+  const apple=links['Apple Music'];
+  if(apple&&!linkMap(buyHtml)['Apple Music']){
+   const store=new URL(apple);store.searchParams.set('app','itunes');
+   buyHtml=buyHtml.replace(/<div class="link-pending"><strong>iTunes<\/strong><small>[^<]*<\/small><\/div>/,
+    '<a class="link-pending" href="'+esc(store.href)+'" target="_blank" rel="noopener noreferrer"><strong>iTunes</strong><small>Check availability ↗</small></a>');
+   changes.set(bp,buyHtml);
+  }
+  const buy=linkMap(buyHtml)['Apple Music'];
+  const action=buy?'<a class="link-pending" href="'+url+'buy/"><strong>Buy this release</strong><small>Check iTunes availability ↗</small></a>':'';
+  const support=read(sp).replace(/<a class="link-pending" href="[^"]+"><strong>Buy this release<\/strong><small>Check iTunes availability ↗<\/small><\/a>/g,'');
+  const listenAction='<a class="link-pending" href="'+url+'listen/"><strong>Listen and save</strong><small>Choose a music service ↗</small></a>';
+  changes.set(sp,support.includes(listenAction)?support.replace(listenAction,action+listenAction):support.replace('<div class="link-pending"><strong>Ko-fi</strong><small>Not available yet</small></div><div class="link-pending"><strong>Buy Me a Coffee</strong><small>Not available yet</small></div>',action+'<a class="link-pending" href="'+url+'listen/"><strong>Listen and save</strong><small>Choose a music service ↗</small></a>'));
+  rows.push(url+' | '+direct.length+' | '+(core.filter(s=>!links[s]).join(', ')||'—'));
+ }
+ assert.ok(rows.length,'Empty catalog');
+ for(const [p,h] of changes)write(p,h);
+ const report='## Catalog coverage\n\nRelease | Direct links | Missing primary services\n---|---:|---\n'+rows.join('\n')+'\n';
+ console.log(report);
+ if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,report);
+}
+
 async function main(){
+ reconcile();
  const cfg=JSON.parse(read('automation/artists.json'));const seeds=JSON.parse(read('automation/verified-releases.json'));let added=0,pending=0;
  for(const a of cfg.artists){
   if(!sources[a.slug])continue;
@@ -224,6 +280,7 @@ async function main(){
    try{if(await apply(a,r))added++;}catch(e){console.log('Pending '+a.name+' / '+r.title+': '+e.message);pending++;}
   }
  }
+ reconcile();
  console.log(JSON.stringify({updated:added,pending}));
  if(pending)process.exitCode=2;
 }
@@ -235,4 +292,7 @@ if(process.argv.includes('--self-test')){
  for(const [a,s] of Object.entries(sources))for(const c of categories)assert.ok(read(a+'/'+s+'/'+c+'index.html').includes('category-nav'));
  assert.ok((await QRCode.toString(base,{type:'svg'})).includes('<svg'));
  console.log('Approved template and link safety tests passed');
-}else await main();
+ assert.equal(canPublish({appleId:123,links:{'Apple Music':'https://music.apple.com/us/album/test/124'}}),false);
+ assert.equal(canPublish({appleId:123,links:{'Apple Music':'https://music.apple.com/us/album/test/123'}}),true);
+}else if(process.argv.includes('--repair-only'))reconcile();
+else await main();
