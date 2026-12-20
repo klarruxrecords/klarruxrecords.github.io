@@ -57,25 +57,13 @@ function hrefs(s){return [...s.matchAll(/href\s*=\s*["']([^"']+)["']/gi)].map(m=
 function meta(s,key){for(const m of s.matchAll(/<meta\b[^>]*>/gi)){const tag=m[0];if(new RegExp('(?:property|name)=["\\x27]'+key+'["\\x27]','i').test(tag)){return unescape(tag.match(/content=["']([^"']+)["']/i)?.[1]||'');}}return '';}
 async function page(u){const r=await fetch(u,{signal:AbortSignal.timeout(18000),headers:{'User-Agent':'KLARRUX-ReleaseSync/2.0'}});if(!r.ok)throw Error('HTTP '+r.status);return {html:await r.text(),url:r.url};}
 function linkMap(s){const out={};for(const u of hrefs(s))for(const service of Object.keys(services)){const v=urlFor(service,u);if(v&&!out[service])out[service]=v;}return out;}
-async function hyperfollow(a,r){
- const provided=r.hyperfollow;
- const candidates=provided?[provided]:['https://distrokid.com/hyperfollow/'+a.slug+'/'+slug(r.title),'https://distrokid.com/hyperfollow/'+a.slug+'/'+slug(r.title).replace(/-/g,'')];
- for(const candidate of [...new Set(candidates)])try{
-  if(!link(candidate,['distrokid.com','www.distrokid.com','hyperfollow.com','www.hyperfollow.com']))continue;
-  const p=await page(candidate);if(!link(p.url,['distrokid.com','www.distrokid.com','hyperfollow.com','www.hyperfollow.com']))continue;
-  const title=meta(p.html,'og:title'),desc=meta(p.html,'og:description');
-  if(!norm(title+' '+desc).includes(norm(a.name))||!norm(title+' '+desc).includes(norm(r.title)))continue;
-  return {links:linkMap(p.html),artwork:meta(p.html,'og:image')};
- }catch(e){console.log('HyperFollow not resolved: '+a.name+' / '+r.title+' ('+e.message+')');}
- return {links:{}};
-}
 async function enrich(a,r,known){
  let links={};const existing=known&&exists(relative(known.url+'listen/'))?read(relative(known.url+'listen/')):'';
  // Preserve verified release URLs already in the approved site, but never take artist or search URLs.
  Object.assign(links,linkMap(existing));
  for(const [service,u] of Object.entries(r.links||{})){const v=urlFor(service,u);if(v)links[service]=v;}
- const h=await hyperfollow(a,r);for(const [service,u] of Object.entries(h.links))links[service]??=u;
- let artwork=r.artwork||h.artwork;
+ // Only approved release-specific URLs or the verified storefront result may activate a button.
+ let artwork=r.artwork;
  if(links['Amazon Music']&&!artwork){try{
   const p=await page(links['Amazon Music']);
   const title=meta(p.html,'og:title')+' '+meta(p.html,'og:description');
@@ -98,6 +86,7 @@ async function coverBytes(u){
  if(!jpg&&!png&&!webp)throw Error('Not an image');
  return {bytes,ext:jpg?'jpg':png?'png':'webp'};
 }
+function urlForAnyPlatform(u){return Object.keys(services).some(service=>urlFor(service,u));}
 function tuneLinks(html,a,r){
  let count=0;
  const result=html.replace(/<a class="platform(?: [^"]*)?"[^>]*>[\s\S]*?<\/a>/g,block=>{
@@ -112,6 +101,10 @@ function tuneLinks(html,a,r){
   return block.replace(/href="[^"]+"/,'href="'+esc(direct)+'"').replace(/\bservice-search\b/g,'').replace(/<small class="service-mode"[^>]*>[\s\S]*?<\/small>/g,'').replace(/\saria-label="[^"]*"/,' aria-label="'+esc('Listen to '+a.name+' '+r.title+' on '+service)+'"');
  });
  if(count<4)throw Error('Listen template incomplete');
+ const allowed=new Set(Object.values(r.links));
+ for(const u of hrefs(result)){
+  if(urlForAnyPlatform(u)&&!allowed.has(u))throw Error('Unverified platform link in new LISTEN page');
+ }
  return result;
 }
 function clonePages(a,r,url,cover){
@@ -166,7 +159,19 @@ async function apply(a,r){
   if(edits)write(listenPath,listen);return edits>0;
  }
  r=await enrich(a,r,known);
- if(!known&&!canPublish(r))throw Error('Waiting for verified release identity');
+ if(!known){
+  if(!canPublish(r))throw Error('Waiting for verified release identity');
+  // Prefer the direct track on a single, but keep its verified album URL
+  // when a track lookup is unavailable or does not return a unique exact match.
+  if(r.kind==='Single'&&appleMatches(r.appleId,r.links['Apple Music']))try{
+   const tracks=(await itunes('lookup',{id:String(r.appleId),entity:'song'})).filter(x=>
+    x.wrapperType==='track'&&x.collectionId===r.appleId&&same(x.artistName,a.name)&&same(x.trackName,r.title));
+   if(tracks.length===1){
+    const direct=urlFor('Apple Music',tracks[0].trackViewUrl);
+    if(direct&&appleMatches(r.appleId,direct)&&new URL(direct).searchParams.get('i')===String(tracks[0].trackId))r.links['Apple Music']=direct;
+   }
+  }catch(e){console.log('Using verified Apple Music release for '+r.title+': '+e.message);}
+ }
  if(!Object.keys(r.links).length)throw Error('No confirmed release link');
  const art=await coverBytes(r.artwork);
  const part=known?known.url.split('/')[2]:slug(r.title)||('release-'+r.appleId);
@@ -205,10 +210,12 @@ async function apply(a,r){
  console.log((known?'Repaired ':'Added ')+url);return true;
 }
 const core=['Spotify','YouTube Music','Apple Music','Amazon Music'];
+function appleMatches(id,u){
+ const apple=urlFor('Apple Music',u);
+ return !!(Number.isSafeInteger(id)&&id>0&&apple&&new URL(apple).pathname.replace(/\/$/,'').endsWith('/'+id));
+}
 function canPublish(r){
- const apple=urlFor('Apple Music',r.links['Apple Music']);
- return core.every(s=>urlFor(s,r.links[s])) ||
-   !!(r.appleId && apple && new URL(apple).pathname.replace(/\/$/,'').endsWith('/'+r.appleId));
+ return appleMatches(r.appleId,r.links['Apple Music'])||core.every(s=>urlFor(s,r.links[s]));
 }
 // Only named, pre-cut release clips are eligible. No master URL is used.
 function buildPreviews(){
