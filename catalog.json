@@ -38,6 +38,114 @@
       },
       "releases": [
         {
+          "slug": "a-thousand-miles-of-darkness",
+          "title": "A Thousand Miles of Darkness",
+          "cover": "/assets/covers/adrianvoiden-a-thousand-miles-of-darkness.jpg",
+          "explicit": false,
+          "date": null,
+          "links": {
+            "listen": {
+              "spotify": null,
+              "youtubeMusic": null,
+              "appleMusic": "https://music.apple.com/us/album/a-thousand-miles-of-darkness-single/6846916836?uo=4",
+              "amazonMusic": null,
+              "qobuz": null,
+              "pandora": null,
+              "audiomack": null,
+              "iheartRadio": null,
+              "deezer": null,
+              "anghami": null,
+              "boomplay": null,
+              "jiosaavn": null,
+              "qqMusic": null,
+              "netease": null
+            },
+            "buy": {
+              "payhip": null,
+              "itunes": null,
+              "qobuz": null
+            },
+            "follow": {},
+            "support": {
+              "kofi": null,
+              "buyMeACoffee": null
+            }
+          },
+          "preview": null
+        },
+        {
+          "slug": "beneath-the-black-horizon",
+          "title": "Beneath the Black Horizon",
+          "cover": "/assets/covers/adrianvoiden-beneath-the-black-horizon.jpg",
+          "explicit": false,
+          "date": "2026-12-11",
+          "links": {
+            "listen": {
+              "spotify": null,
+              "youtubeMusic": null,
+              "appleMusic": "https://music.apple.com/us/album/beneath-the-black-horizon-single/6843882960?uo=4",
+              "amazonMusic": "https://music.amazon.com.au/albums/B0HV3N2VFR",
+              "qobuz": null,
+              "pandora": null,
+              "audiomack": null,
+              "iheartRadio": null,
+              "deezer": null,
+              "anghami": null,
+              "boomplay": null,
+              "jiosaavn": null,
+              "qqMusic": null,
+              "netease": null
+            },
+            "buy": {
+              "payhip": null,
+              "itunes": null,
+              "qobuz": null
+            },
+            "follow": {},
+            "support": {
+              "kofi": null,
+              "buyMeACoffee": null
+            }
+          },
+          "preview": null
+        },
+        {
+          "slug": "steel-against-the-swell",
+          "title": "Steel Against the Swell",
+          "cover": "/assets/covers/adrianvoiden-steel-against-the-swell.jpg",
+          "explicit": false,
+          "date": "2026-12-11",
+          "links": {
+            "listen": {
+              "spotify": null,
+              "youtubeMusic": null,
+              "appleMusic": "https://music.apple.com/us/album/steel-against-the-swell-single/6843868888?uo=4",
+              "amazonMusic": "https://music.amazon.com.au/albums/B0HV3HHY5W",
+              "qobuz": null,
+              "pandora": null,
+              "audiomack": null,
+              "iheartRadio": null,
+              "deezer": null,
+              "anghami": null,
+              "boomplay": null,
+              "jiosaavn": null,
+              "qqMusic": null,
+              "netease": null
+            },
+            "buy": {
+              "payhip": null,
+              "itunes": null,
+              "qobuz": null
+            },
+            "follow": {},
+            "support": {
+              "kofi": null,
+              "buyMeACoffee": null
+            }
+          },
+          "preview": null
+        },
+        {
           "slug": "moving-through-the-darkness",
           "title": "Moving Through the Darkness",
           "cover": "/assets/covers/moving-through-the-darkness.webp",
@@ -289,6 +397,150 @@
         }
       },
       "releases": [
+        {
+          "slug": "in-darkness",
+          "title": "IN DARKNESS",
+          "cover": "/assets/covers/phonkdistance-in-darkness.jpg",
+          "explicit": false,
+          "date": null,
+          "links": {
+            "listen": {
+              "spotify": null,
+              "youtubeMusic": null,
+              "appleMusic": "https://music.apple.com/us/album/in-darkness-single/6846971320?uo=4",
+              "amazonMusic": null,
+              "qobuz": null,
+              "pandora": null,
+              "audiomack": null,
+              "iheartRadio": null,
+              "deezer": null,
+              "anghami": null,
+              "boomplay": null,
+              "jiosaavn": null,
+              "qqMusic": null,
+              "netease": null
+            },
+            "buy": {
+              "payhip": null,
+              "itunes": null,
+              "qobuz": null
+            },
+            "follow": {},
+            "support": {
+              "kofi": null,
+              "buyMeACoffee": null
+            }
+          },
+          "preview": null
+        },
+        {
+          "slug": "bass-in-the-trunk",
+          "title": "Bass in the Trunk",
+          "cover": "/assets/covers/phonkdistance-bass-in-the-trunk.jpg",
+          "explicit": false,
+          "date": null,
+          "links": {
+            "listen": {
+              "spotify": null,
+              "youtubeMusic": null,
+              "appleMusic": "https://music.apple.com/us/album/bass-in-the-trunk-single/6846987633?uo=4",
+              "amazonMusic": null,
+              "qobuz": null,
+              "pandora": null,
+              "audiomack": null,
+              "iheartRadio": null,
+              "deezer": null,
+              "anghami": null,
+              "boomplay": null,
+              "jiosaavn": null,
+              "qqMusic": null,
+              "netease": null
+            },
+            "buy": {
+              "payhip": null,
+              "itunes": null,
+              "qobuz": null
+            },
+            "follow": {},
+            "support": {
+              "kofi": null,
+              "buyMeACoffee": null
+            }
+          },
+          "preview": null
+        },
+        {
+          "slug": "dark-side",
+          "title": "Dark Side",
+          "cover": "/assets/covers/phonkdistance-dark-side.jpg",
+          "explicit": false,
+          "date": null,
+          "links": {
+            "listen": {
+              "spotify": null,
+              "youtubeMusic": null,
+              "appleMusic": "https://music.apple.com/us/album/dark-side-single/6844387339?uo=4",
+              "amazonMusic": "https://music.amazon.com/tracks/B0HV7GLCR2",
+              "qobuz": null,
+              "pandora": null,
+              "audiomack": null,
+              "iheartRadio": null,
+              "deezer": null,
+              "anghami": null,
+              "boomplay": null,
+              "jiosaavn": null,
+              "qqMusic": null,
+              "netease": null
+            },
+            "buy": {
+              "payhip": null,
+              "itunes": null,
+              "qobuz": null
+            },
+            "follow": {},
+            "support": {
+              "kofi": null,
+              "buyMeACoffee": null
+            }
+          },
+          "preview": null
+        },
+        {
+          "slug": "concrete-pressure",
+          "title": "Concrete Pressure",
+          "cover": "/assets/covers/phonkdistance-concrete-pressure.jpg",
+          "explicit": false,
+          "date": "2026-12-11",
+          "links": {
+            "listen": {
+              "spotify": null,
+              "youtubeMusic": null,
+              "appleMusic": "https://music.apple.com/us/album/concrete-pressure-single/6844371865?uo=4",
+              "amazonMusic": "https://music.amazon.co.jp/albums/B0HV6V8QZJ",
+              "qobuz": null,
+              "pandora": null,
+              "audiomack": null,
+              "iheartRadio": null,
+              "deezer": null,
+              "anghami": null,
+              "boomplay": null,
+              "jiosaavn": null,
+              "qqMusic": null,
+              "netease": null
+            },
+            "buy": {
+              "payhip": null,
+              "itunes": null,
+              "qobuz": null
+            },
+            "follow": {},
+            "support": {
+              "kofi": null,
+              "buyMeACoffee": null
+            }
+          },
+          "preview": null
+        },
         {
           "slug": "i-kept-my-name",
           "title": "I Kept My Name",
