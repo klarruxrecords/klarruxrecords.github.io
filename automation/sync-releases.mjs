@@ -240,9 +240,12 @@ function officialPreview(links){
 
 function buildPreviews(){
  const catalog={},artists=JSON.parse(read('automation/artists.json')).artists;
- const inject=p=>{
+ const inject=(p,withPreview=true)=>{
   const html=read(p);
-  if(!html.includes('src="/assets/preview.js"'))write(p,html.replace('</body>','<script defer src="/assets/preview.js"></script></body>'));
+  let updated=html;
+  if(withPreview&&!updated.includes('src="/assets/preview.js"'))updated=updated.replace('</body>','<script defer src="/assets/preview.js"></script></body>');
+  if(!updated.includes('src="/assets/analytics.js"'))updated=updated.replace('</body>','<script defer src="/assets/analytics.js"></script></body>');
+  if(updated!==html)write(p,updated);
  };
  inject('index.html');
  for(const {url,title} of cards(read('index.html'))){
@@ -253,6 +256,7 @@ function buildPreviews(){
   const release=relative(url),listen=relative(url+'listen/');
   if(!exists(release)||!exists(listen))continue;
   inject(artist+'/index.html');inject(release);inject(listen);
+  for(const category of ['buy/','follow/','support/']){const p=relative(url+category);if(exists(p))inject(p,false);}
   if(!enabled)continue;
   const map=linkMap(read(listen)),links={};
   for(const service of core)if(map[service])links[service]=map[service];

@@ -26,9 +26,12 @@
  `;document.head.append(style);
  let current,activeEmbed;
  function stopEmbed(){if(activeEmbed){activeEmbed.stop();activeEmbed=null;}}
+ function reportPreview(item,provider){
+  window.dispatchEvent(new CustomEvent('klarrux:preview-open',{detail:{path:item.releasePath,provider}}));
+ }
  function addLinks(box,item,onClick){
   for(const [name,url] of Object.entries(item.links||{})){
-   const a=document.createElement('a');a.className='kr-link';a.href=url;a.textContent=name+' ↗';a.target='_blank';a.rel='noopener noreferrer';a.onclick=onClick;box.querySelector('.kr-links').append(a);
+   const a=document.createElement('a');a.className='kr-link';a.href=url;a.dataset.releasePath=item.releasePath||'';a.textContent=name+' ↗';a.target='_blank';a.rel='noopener noreferrer';a.onclick=onClick;box.querySelector('.kr-links').append(a);
   }
  }
  function mountModal(box,modal,onClose){
@@ -54,7 +57,7 @@
    if(!((item.provider==='Apple Music'&&u.origin==='https://embed.music.apple.com')||(item.provider==='Spotify'&&u.origin==='https://open.spotify.com'&&u.pathname.startsWith('/embed/'))))return;
    frame=document.createElement('iframe');frame.title=item.provider+' preview: '+item.title;frame.src=u.href;frame.height=String(item.height||352);frame.allow='autoplay; encrypted-media; fullscreen; clipboard-write';frame.referrerPolicy='strict-origin-when-cross-origin';
    if(item.provider==='Apple Music')frame.setAttribute('sandbox','allow-forms allow-popups allow-same-origin allow-scripts allow-top-navigation-by-user-activation');
-   target.append(frame);activeEmbed=session;button.textContent='Close preview player';
+   target.append(frame);activeEmbed=session;button.textContent='Close preview player';reportPreview(item,item.provider==='Apple Music'?'apple_music':'spotify');
   }
   button.onclick=open;
   addLinks(box,item,()=>{stop();if(activeEmbed===session)activeEmbed=null;});
@@ -71,14 +74,15 @@
   audio.preload='none';audio.src=item.src;
   time.textContent='0:00 / '+fmt(Math.ceil(item.seconds));
   for(const [name,url] of Object.entries(item.links)){
-   const a=document.createElement('a');a.className='kr-link';a.href=url;a.textContent=name+' ↗';a.target='_blank';a.rel='noopener noreferrer';a.onclick=()=>audio.pause();box.querySelector('.kr-links').append(a);
+   const a=document.createElement('a');a.className='kr-link';a.href=url;a.dataset.releasePath=item.releasePath||'';a.textContent=name+' ↗';a.target='_blank';a.rel='noopener noreferrer';a.onclick=()=>audio.pause();box.querySelector('.kr-links').append(a);
   }
   function play(){
    stopEmbed();if(current&&current!==audio)current.pause();current=audio;
    audio.play().catch(e=>{if(e.name!=='AbortError')prompt.textContent='Preview unavailable. Listen on your preferred service.'});
   }
   toggle.onclick=()=>audio.paused?play():audio.pause();
-  audio.onplay=()=>{toggle.textContent='Ⅱ Pause';box.classList.remove('kr-end');prompt.textContent='Listen to the full track'};
+  let measured=false;
+  audio.onplay=()=>{if(!measured){measured=true;reportPreview(item,'local');}toggle.textContent='Ⅱ Pause';box.classList.remove('kr-end');prompt.textContent='Listen to the full track'};
   audio.onpause=()=>toggle.textContent='▶ Play';
   audio.ontimeupdate=()=>{if(audio.duration){seek.value=audio.currentTime/audio.duration;time.textContent=fmt(audio.currentTime)+' / '+fmt(Math.ceil(audio.duration))}};
   seek.oninput=()=>{if(audio.duration)audio.currentTime=Number(seek.value)*audio.duration};
@@ -91,13 +95,13 @@
  }
  const path=location.pathname.replace(/index\.html$/,'').replace(/listen\/$/,'');
  const item=list[path],anchor=document.querySelector('.release-overview,.destination-content .intro');
- if(item&&anchor)anchor.after(player(item));
+ if(item&&anchor)anchor.after(player({...item,releasePath:path}));
  for(const card of document.querySelectorAll('a.catalog-card,article.card')){
   const link=card.matches('a')?card:card.querySelector('a[href]');if(!link)continue;
   const info=list[link.pathname];if(!info)continue;
   const btn=document.createElement('button');btn.type='button';btn.className='kr-play';btn.textContent=info.kind==='embed'?'▶ Preview':'▶ Preview · '+Math.ceil(info.seconds)+'s';
   btn.setAttribute('aria-label','Preview '+info.title);
-  btn.onclick=e=>{e.preventDefault();e.stopPropagation();player(info,document.createElement('dialog'))};
+  btn.onclick=e=>{e.preventDefault();e.stopPropagation();player({...info,releasePath:link.pathname},document.createElement('dialog'))};
   if(card.matches('a')){
    const wrap=document.createElement('div');wrap.style.cssText='display:flex;flex-direction:column;min-width:0';
    card.before(wrap);wrap.append(card,btn);wrap.style.display=card.hidden?'none':'flex';
