@@ -252,7 +252,43 @@ function buildPreviews(){
  console.log('Active previews: '+Object.keys(catalog).length);
 }
 
-function reconcile(){
+
+function syncCatalogIndex(dates=new Map(),dryRun=false){
+ const catalog=JSON.parse(read('catalog.json'));
+ const artists=new Map(catalog.artists.map(a=>[a.slug,a]));
+ const seen=new Set();
+ const keys={'Spotify':'spotify','YouTube Music':'youtubeMusic','Apple Music':'appleMusic','Amazon Music':'amazonMusic','Pandora':'pandora','Audiomack':'audiomack','iHeartRadio':'iheartRadio'};
+ const allListenKeys=['spotify','youtubeMusic','appleMusic','amazonMusic','qobuz','pandora','audiomack','iheartRadio','deezer','anghami','boomplay','jiosaavn','qqMusic','netease'];
+ const out=new Map(catalog.artists.map(a=>[a.slug,[]]));
+ for(const {url,title,html} of cards(read('index.html'))){
+  const match=/^\/([a-z0-9-]+)\/([a-z0-9-]+)\/$/.exec(url);
+  if(!match||seen.has(url)||!artists.has(match[1]))throw Error('Invalid or duplicate catalog card '+url);
+  seen.add(url);
+  const [,artistSlug,releaseSlug]=match, artist=artists.get(artistSlug);
+  const prev=artist.releases.find(r=>r.slug===releaseSlug);
+  const cover=html.match(/<img[^>]*src="([^"]+)"/)?.[1];
+  const rp=relative(url),lp=relative(url+'listen/');
+  if(!cover?.startsWith('/assets/covers/')||!exists(cover.slice(1))||!exists(rp)||!exists(lp))throw Error('Incomplete published release '+url);
+  const direct=linkMap(read(lp));
+  if(!Object.keys(direct).length)throw Error('No direct release destination '+url);
+  const listen={...Object.fromEntries(allListenKeys.map(k=>[k,null])),...prev?.links?.listen};
+  for(const [label,key] of Object.entries(keys))listen[key]=direct[label]||null;
+  const old=prev?.links||{};
+  out.get(artistSlug).push({...prev,slug:releaseSlug,title,cover,explicit:prev?.explicit??html.includes(' · Explicit'),
+   date:dates.get(artistSlug+'|'+norm(title))||prev?.date||null,
+   links:{...old,listen,buy:old.buy||{payhip:null,itunes:null,qobuz:null},follow:old.follow||{},support:old.support||{kofi:null,buyMeACoffee:null}},
+   preview:prev?.preview??null});
+ }
+ for(const artist of catalog.artists){
+  for(const old of artist.releases)if(!seen.has('/'+artist.slug+'/'+old.slug+'/'))throw Error('Refusing to drop catalog release '+artist.slug+'/'+old.slug);
+  artist.releases=out.get(artist.slug);
+ }
+ if(!dryRun)write('catalog.json',JSON.stringify(catalog,null,2)+'\n');
+ console.log('Machine catalog '+(dryRun?'validated':'synchronized')+': '+seen.size+' releases');
+ return seen.size;
+}
+
+function reconcile(dates=new Map()){
  const owners=new Map(), rows=[], changes=new Map();
  for(const {url,title} of cards(read('index.html'))){
   const lp=relative(url+'listen/'), rp=relative(url);
@@ -295,6 +331,7 @@ function reconcile(){
  assert.ok(rows.length,'Empty catalog');
  for(const [p,h] of changes)write(p,h);
  buildPreviews();
+ syncCatalogIndex(dates);
  const report='## Catalog coverage\n\nRelease | Direct links | Missing primary services\n---|---:|---\n'+rows.join('\n')+'\n';
  console.log(report);
  if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,report);
@@ -302,7 +339,7 @@ function reconcile(){
 
 async function main(){
  reconcile();
- const cfg=JSON.parse(read('automation/artists.json'));const seeds=JSON.parse(read('automation/verified-releases.json'));let added=0,pending=0;
+ const cfg=JSON.parse(read('automation/artists.json'));const seeds=JSON.parse(read('automation/verified-releases.json'));let added=0,pending=0;const dates=new Map(seeds.filter(s=>validDate(s.date+'T00:00:00Z')).map(s=>[s.artist+'|'+norm(s.title),s.date]));
  for(const a of cfg.artists){
   if(!sources[a.slug])continue;
   let found=[];try{found=await discover(a);}catch(e){console.log('Source unavailable '+a.name+': '+e.message);pending++;}
@@ -320,10 +357,10 @@ async function main(){
   }
   for(const r of merged.values()){
    if(!validDate(r.date+'T00:00:00Z'))continue;
-   try{if(await apply(a,r))added++;}catch(e){console.log('Pending '+a.name+' / '+r.title+': '+e.message);pending++;}
+   try{if(await apply(a,r))added++;dates.set(a.slug+'|'+norm(r.title),r.date);}catch(e){console.log('Pending '+a.name+' / '+r.title+': '+e.message);pending++;}
   }
  }
- reconcile();
+ reconcile(dates);
  console.log(JSON.stringify({updated:added,pending}));
  if(pending)process.exitCode=2;
 }
@@ -334,7 +371,8 @@ if(process.argv.includes('--self-test')){
  assert.equal(urlFor('Spotify','https://open.spotify.com/track/0NwiCCvn1zXhV2CkokdrV8'),'https://open.spotify.com/track/0NwiCCvn1zXhV2CkokdrV8');
  for(const [a,s] of Object.entries(sources))for(const c of categories)assert.ok(read(a+'/'+s+'/'+c+'index.html').includes('category-nav'));
  assert.ok((await QRCode.toString(base,{type:'svg'})).includes('<svg'));
- console.log('Approved template and link safety tests passed');
+ assert.ok(syncCatalogIndex(new Map(),true)>0);
+ console.log('Approved template, catalog and link safety tests passed');
  assert.equal(canPublish({appleId:123,links:{'Apple Music':'https://music.apple.com/us/album/test/124'}}),false);
  assert.equal(canPublish({appleId:123,links:{'Apple Music':'https://music.apple.com/us/album/test/123'}}),true);
 }else if(process.argv.includes('--repair-only'))reconcile();
