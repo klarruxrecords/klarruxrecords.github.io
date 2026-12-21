@@ -218,6 +218,26 @@ function canPublish(r){
  return appleMatches(r.appleId,r.links['Apple Music'])||core.every(s=>urlFor(s,r.links[s]));
 }
 // Only named, pre-cut release clips are eligible. No master URL is used.
+
+function officialPreview(links){
+ const apple=urlFor('Apple Music',links['Apple Music']);
+ if(apple){
+  const url=new URL(apple);
+  if(url.hostname==='music.apple.com'&&/^\/[a-z]{2}\/album\/[^/]+\/\d+\/?$/.test(url.pathname)){
+   const embed=new URL('https://embed.music.apple.com'+url.pathname);
+   const id=url.searchParams.get('i');
+   if(id&&/^\d+$/.test(id))embed.searchParams.set('i',id);
+   return {kind:'embed',provider:'Apple Music',src:embed.href,height:embed.searchParams.has('i')?175:450};
+  }
+ }
+ const spotify=urlFor('Spotify',links.Spotify);
+ if(spotify){
+  const url=new URL(spotify);
+  return {kind:'embed',provider:'Spotify',src:'https://open.spotify.com/embed'+url.pathname.replace(/\/$/,''),height:url.pathname.startsWith('/track/')?152:352};
+ }
+ return null;
+}
+
 function buildPreviews(){
  const catalog={},artists=JSON.parse(read('automation/artists.json')).artists;
  const inject=p=>{
@@ -234,22 +254,30 @@ function buildPreviews(){
   if(!exists(release)||!exists(listen))continue;
   inject(artist+'/index.html');inject(release);inject(listen);
   if(!enabled)continue;
+  const map=linkMap(read(listen)),links={};
+  for(const service of core)if(map[service])links[service]=map[service];
+  if(!Object.keys(links).length)continue;
+  const item={artist:artists.find(a=>a.slug===artist)?.name||artist,title,links};
   let file,seconds;
   if(exists(wav)){
    const clip=fs.readFileSync(wav);
-   if(clip.length<44||clip.length>24000000||clip.toString('ascii',0,4)!=='RIFF'||clip.toString('ascii',8,16)!=='WAVEfmt '||clip.readUInt16LE(20)!==1||clip.readUInt32LE(24)!==44100||clip.readUInt16LE(34)!==16||![1,2].includes(clip.readUInt16LE(22))||clip.readUInt32LE(40)!==clip.length-44){console.warn('Invalid clip '+wav);continue}
-   seconds=(clip.length-44)/(88200*clip.readUInt16LE(22));file=wav;
+   if(clip.length>=44&&clip.length<=24000000&&clip.toString('ascii',0,4)==='RIFF'&&clip.toString('ascii',8,16)==='WAVEfmt '&&clip.readUInt16LE(20)===1&&clip.readUInt32LE(24)===44100&&clip.readUInt16LE(34)===16&&[1,2].includes(clip.readUInt16LE(22))&&clip.readUInt32LE(40)===clip.length-44){
+    seconds=(clip.length-44)/(88200*clip.readUInt16LE(22));
+    if(seconds>0&&seconds<=30.1)file=wav;else console.warn('Clip exceeds 30 seconds: '+wav);
+   }else console.warn('Invalid clip '+wav);
   }else if(exists(encoded)&&key==='preview-phonkdistance--steep-turn'){
    file='assets/'+key+'.mp3';seconds=30;
    fs.writeFileSync(file,Buffer.from(read(encoded),'base64'));
-  }else continue;
-  const map=linkMap(read(listen)),links={};
-  for(const service of core)if(map[service])links[service]=map[service];
-  if(!Object.keys(links).length||seconds<=0)continue;
-  catalog[url]={artist:artists.find(a=>a.slug===artist)?.name||artist,title,seconds,links,src:'/'+file+'?v='+Math.floor(fs.statSync(file).mtimeMs)};
+  }
+  if(file)catalog[url]={...item,kind:'local',seconds,src:'/'+file+'?v='+Math.floor(fs.statSync(file).mtimeMs)};
+  else{
+   const embed=officialPreview(links);
+   if(embed)catalog[url]={...item,...embed};
+   else console.warn('No approved preview provider for '+url);
+  }
  }
  write('assets/preview-index.json',JSON.stringify(catalog));
- console.log('Active previews: '+Object.keys(catalog).length);
+ console.log('Active previews: '+Object.keys(catalog).length+' ('+Object.values(catalog).filter(x=>x.kind==='local').length+' local, '+Object.values(catalog).filter(x=>x.kind==='embed').length+' official embeds)');
 }
 
 
@@ -372,6 +400,10 @@ if(process.argv.includes('--self-test')){
  for(const [a,s] of Object.entries(sources))for(const c of categories)assert.ok(read(a+'/'+s+'/'+c+'index.html').includes('category-nav'));
  assert.ok((await QRCode.toString(base,{type:'svg'})).includes('<svg'));
  assert.ok(syncCatalogIndex(new Map(),true)>0);
+ assert.deepEqual(officialPreview({'Apple Music':'https://music.apple.com/us/album/test/123?i=456&uo=4'}),{kind:'embed',provider:'Apple Music',src:'https://embed.music.apple.com/us/album/test/123?i=456',height:175});
+ assert.equal(officialPreview({'Apple Music':'https://music.apple.com/us/artist/test/123'}),null);
+ assert.equal(officialPreview({'Spotify':'https://open.spotify.com/album/5gTzGVtPxlrw2OsRb3GFdo'}).src,'https://open.spotify.com/embed/album/5gTzGVtPxlrw2OsRb3GFdo');
+ assert.equal(officialPreview({'Spotify':'https://evil.example/embed/album/5gTzGVtPxlrw2OsRb3GFdo'}),null);
  console.log('Approved template, catalog and link safety tests passed');
  assert.equal(canPublish({appleId:123,links:{'Apple Music':'https://music.apple.com/us/album/test/124'}}),false);
  assert.equal(canPublish({appleId:123,links:{'Apple Music':'https://music.apple.com/us/album/test/123'}}),true);
