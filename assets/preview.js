@@ -19,11 +19,50 @@
  dialog.kr-dialog{width:min(560px,94vw);border:none;padding:0;background:transparent;margin:auto;max-height:92dvh}
  dialog.kr-dialog::backdrop{background:#03060bd9}
  .kr-box .kr-close{float:right;padding:8px 14px}
+ .kr-box iframe{width:100%;border:0;border-radius:12px;display:block;margin:14px 0}
+ .kr-box .kr-provider{color:#c3cad5;font-size:13px;margin:10px 0}
  .kr-box button:focus-visible,.kr-play:focus-visible,.kr-box a:focus-visible{outline:3px solid white;outline-offset:3px}
  @media(max-width:500px){.kr-row input{order:3;flex-basis:100%}.kr-row output{margin-left:auto}}
  `;document.head.append(style);
- let current;
+ let current,activeEmbed;
+ function stopEmbed(){if(activeEmbed){activeEmbed.stop();activeEmbed=null;}}
+ function addLinks(box,item,onClick){
+  for(const [name,url] of Object.entries(item.links||{})){
+   const a=document.createElement('a');a.className='kr-link';a.href=url;a.textContent=name+' ↗';a.target='_blank';a.rel='noopener noreferrer';a.onclick=onClick;box.querySelector('.kr-links').append(a);
+  }
+ }
+ function mountModal(box,modal,onClose){
+  const close=document.createElement('button');close.textContent='×';close.className='kr-close';close.setAttribute('aria-label','Close preview');close.onclick=()=>modal.close();box.prepend(close);
+  modal.onclose=()=>{onClose();modal.remove()};modal.append(box);document.body.append(modal);modal.showModal();
+ }
+ function embedPlayer(item,modal){
+  const box=document.createElement('section');box.className='kr-box';
+  box.innerHTML='<small>OFFICIAL PREVIEW</small><strong></strong><p class="kr-provider"></p><button type="button" class="kr-toggle">▶ Open preview player</button><div class="kr-frame"></div><div class="kr-prompt">Listen to the full release</div><div class="kr-links"></div>';
+  box.querySelector('strong').textContent=item.artist+' · '+item.title;
+  box.querySelector('.kr-provider').textContent='Powered by '+item.provider+'. Playback and preview duration depend on the service and your account.';
+  const button=box.querySelector('.kr-toggle'),target=box.querySelector('.kr-frame');
+  let frame;
+  function stop(){
+   if(frame){frame.remove();frame=null;}
+   button.textContent='▶ Open preview player';
+  }
+  const session={stop};
+  function open(){
+   if(frame){stop();if(activeEmbed===session)activeEmbed=null;return;}
+   if(current)current.pause();stopEmbed();
+   const u=new URL(item.src);
+   if(!((item.provider==='Apple Music'&&u.origin==='https://embed.music.apple.com')||(item.provider==='Spotify'&&u.origin==='https://open.spotify.com'&&u.pathname.startsWith('/embed/'))))return;
+   frame=document.createElement('iframe');frame.title=item.provider+' preview: '+item.title;frame.src=u.href;frame.height=String(item.height||352);frame.allow='autoplay; encrypted-media; fullscreen; clipboard-write';frame.referrerPolicy='strict-origin-when-cross-origin';
+   if(item.provider==='Apple Music')frame.setAttribute('sandbox','allow-forms allow-popups allow-same-origin allow-scripts allow-top-navigation-by-user-activation');
+   target.append(frame);activeEmbed=session;button.textContent='Close preview player';
+  }
+  button.onclick=open;
+  addLinks(box,item,()=>{stop();if(activeEmbed===session)activeEmbed=null;});
+  if(modal){mountModal(box,modal,()=>{stop();if(activeEmbed===session)activeEmbed=null;});open();}
+  return box;
+ }
  function player(item,modal){
+  if(item.kind==='embed')return embedPlayer(item,modal);
   const box=document.createElement('section');box.className='kr-box';
   box.innerHTML='<small>TRACK PREVIEW</small><strong></strong><div class="kr-row"><button type="button" class="kr-toggle">▶ Preview</button><input type="range" min="0" max="1" step="0.01" value="0" aria-label="Preview position"><output></output></div><div class="kr-prompt" aria-live="polite">Listen to the full track</div><div class="kr-links"></div>';
   box.querySelector('strong').textContent=item.artist+' · '+item.title;
@@ -35,7 +74,7 @@
    const a=document.createElement('a');a.className='kr-link';a.href=url;a.textContent=name+' ↗';a.target='_blank';a.rel='noopener noreferrer';a.onclick=()=>audio.pause();box.querySelector('.kr-links').append(a);
   }
   function play(){
-   if(current&&current!==audio)current.pause();current=audio;
+   stopEmbed();if(current&&current!==audio)current.pause();current=audio;
    audio.play().catch(e=>{if(e.name!=='AbortError')prompt.textContent='Preview unavailable. Listen on your preferred service.'});
   }
   toggle.onclick=()=>audio.paused?play():audio.pause();
@@ -56,7 +95,7 @@
  for(const card of document.querySelectorAll('a.catalog-card,article.card')){
   const link=card.matches('a')?card:card.querySelector('a[href]');if(!link)continue;
   const info=list[link.pathname];if(!info)continue;
-  const btn=document.createElement('button');btn.type='button';btn.className='kr-play';btn.textContent='▶ Preview · '+Math.ceil(info.seconds)+'s';
+  const btn=document.createElement('button');btn.type='button';btn.className='kr-play';btn.textContent=info.kind==='embed'?'▶ Preview':'▶ Preview · '+Math.ceil(info.seconds)+'s';
   btn.setAttribute('aria-label','Preview '+info.title);
   btn.onclick=e=>{e.preventDefault();e.stopPropagation();player(info,document.createElement('dialog'))};
   if(card.matches('a')){
@@ -65,5 +104,5 @@
    new MutationObserver(()=>{wrap.style.display=card.hidden?'none':'flex'}).observe(card,{attributes:true,attributeFilter:['hidden']});
   }else (card.querySelector('.card-body')||card).append(btn);
  }
- addEventListener('pagehide',()=>current?.pause());
+ addEventListener('pagehide',()=>{current?.pause();stopEmbed();});
 })();
