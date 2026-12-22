@@ -25,5 +25,32 @@
     "links": {
       "Amazon Music": "https://music.amazon.co.jp/albums/B0HV6V8QZJ"
     }
+  },
+  {
+    "artist": "adrianvoiden",
+    "title": "A Thousand Miles of Darkness",
+    "date": "2026-12-18",
+    "kind": "Single",
+    "links": {
+      "Amazon Music": "https://music.amazon.com/tracks/B0HVZHH24W"
+    }
+  },
+  {
+    "artist": "phonkdistance",
+    "title": "Bass in the Trunk",
+    "date": "2026-12-18",
+    "kind": "Single",
+    "links": {
+      "Amazon Music": "https://music.amazon.com/tracks/B0HW16Q289"
+    }
+  },
+  {
+    "artist": "phonkdistance",
+    "title": "IN DARKNESS",
+    "date": "2026-12-18",
+    "kind": "Single",
+    "links": {
+      "Amazon Music": "https://music.amazon.co.uk/tracks/B0HVZVJSHL"
+    }
   }
 ]
