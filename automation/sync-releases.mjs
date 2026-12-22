@@ -304,7 +304,7 @@ function syncCatalogIndex(dates=new Map(),dryRun=false){
   const old=prev?.links||{};
   out.get(artistSlug).push({...prev,slug:releaseSlug,title,cover,explicit:prev?.explicit??html.includes(' · Explicit'),
    date:dates.get(artistSlug+'|'+norm(title))||prev?.date||null,
-   links:{...old,listen,buy:old.buy||{payhip:null,itunes:null,qobuz:null},follow:old.follow||{},support:old.support||{kofi:null,buyMeACoffee:null}},
+   links:{...old,listen,buy:old.buy||{payhip:null,itunes:null,qobuz:null},follow:{...(artist.links?.follow||{}),...(old.follow||{})},support:old.support||{kofi:null,buyMeACoffee:null}},
    preview:prev?.preview??null});
  }
  for(const artist of catalog.artists){
